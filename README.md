@@ -1,4 +1,4 @@
-# TrguiNG
+# TrguiNG-RU
 **Remote GUI for Transmission torrent daemon**
 
 ![GitHub release](https://img.shields.io/github/v/release/OpenScopeProject/TrguiNG)
