@@ -34,6 +34,16 @@ Planned:
 
 Transmission v2.40 or later is required.
 
+## Added in this fork / Добавлено в этом форке
+
+- Полная русификация интерфейса (466 строк) на базе `i18next` + `react-i18next`.
+- Переключатель языка: **Настройки → Интерфейс → Язык** (English / Русский); по умолчанию — язык системы.
+- Русские даты, единицы размера и скорости (`date-fns` с локалью `ru`).
+- Переведено нативное меню в трее (Показать / Скрыть / Выход).
+
+Full Russian localization via `react-i18next`, with a live language switch, Russian
+date/units formatting, and a translated tray menu.
+
 ## Downloads
 
 You can get the latest release from the
@@ -96,6 +106,10 @@ Example steps for debian:
    ```
 4. Reload the unit file with `sudo systemctl daemon-reload`
    and restart the service `sudo systemctl restart transmission-daemon`
+
+## Credits
+
+Based on [TrguiNG](https://github.com/openscopeproject/TrguiNG) by qu1ck (OpenScopeProject).
 
 ## License
 Project is distributed under GNU Affero General Public License v3, see `LICENSE.txt` for details.
