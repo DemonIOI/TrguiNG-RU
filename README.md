@@ -40,8 +40,11 @@ Transmission v2.40 or later is required.
 - Переключатель языка: **Настройки → Интерфейс → Язык** (English / Русский); по умолчанию — язык системы.
 - Русские даты, единицы размера и скорости (`date-fns` с локалью `ru`).
 - Переведено нативное меню в трее (Показать / Скрыть / Выход).
+- Сделано в стиле **vibe coding** / Made with **vibe coding**.
 
 ![Русский интерфейс TrguiNG](screenshot-ru.png)
+
+![Переключатель языка: Настройки → Интерфейс → Язык](screenshot-language-switch.png)
 
 Full Russian localization via `react-i18next`, with a live language switch, Russian
 date/units formatting, and a translated tray menu.
