@@ -18,6 +18,7 @@
 
 import "css/loader.css";
 import { Config, ConfigContext } from "./config";
+import i18n, { initI18n } from "./i18n";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import React, { lazy, Suspense, useContext } from "react";
@@ -165,6 +166,7 @@ function Loader() {
 }
 
 async function run(config: Config) {
+    initI18n(config.values.interface.language);
     const appnode = document.getElementById("app") as HTMLElement;
     const app = createRoot(appnode);
 
@@ -172,7 +174,11 @@ async function run(config: Config) {
         setupTauriEvents(config, app);
 
         if (config.values.app.showTrayIcon) {
-            void invoke("create_tray");
+            void invoke("create_tray", {
+                showText: i18n.t("Show"),
+                hideText: i18n.t("Hide"),
+                quitText: i18n.t("Quit"),
+            });
         }
 
         await restoreWindow(config);

@@ -38,6 +38,8 @@ import debounce from "lodash-es/debounce";
 import { useServerRpcVersion } from "rpc/torrent";
 import { FileIcon } from "components/fileicon";
 import classes from "./filetreetable.module.css";
+import { useTranslation } from "react-i18next";
+import i18n from "i18n";
 const { TAURI, invoke } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
 type FileDirEntryKey = keyof FileDirEntryView;
@@ -88,7 +90,7 @@ function NameField(props: TableFieldProps) {
             { torrentId: fileTree.torrentId, path: props.entry.fullpath, name },
             {
                 onSettled: onEnd,
-                onError: () => { notifications.show({ color: "red", message: "Failed to update file path" }); },
+                onError: () => { notifications.show({ color: "red", message: i18n.t("Failed to update file path") }); },
                 onSuccess: () => {
                     fileTree.updatePath(props.entry.fullpath, name);
                     refreshFileTree(props.treeName);
@@ -163,13 +165,14 @@ function PercentBarField(props: TableFieldProps) {
 }
 
 function PriorityField(props: TableFieldProps) {
+    const { t } = useTranslation();
     const priority = props.entry.priority;
     return <Badge
         radius="md"
         variant="filled"
         bg={priority === undefined ? "gray" : PriorityColors.get(priority)}
     >
-        {priority === undefined ? "mixed" : PriorityStrings.get(priority)}
+        {priority === undefined ? t("mixed") : t(PriorityStrings.get(priority) ?? "")}
     </Badge>;
 }
 
@@ -259,6 +262,7 @@ function useSelected(data: FileDirEntryView[], fileTree: CachedFileTree, searchT
 function SearchBox({ setSearchTerms }: {
     setSearchTerms: (terms: string[]) => void,
 }) {
+    const { t } = useTranslation();
     const debouncedSetSearchTerms = useMemo(
         () => debounce(setSearchTerms, 500, { trailing: true, leading: false }),
         [setSearchTerms]);
@@ -283,10 +287,10 @@ function SearchBox({ setSearchTerms }: {
             <TextInput
                 ref={searchRef}
                 leftSection={<Icon.Search size="1rem" />}
-                rightSection={<ActionIcon variant="subtle" onClick={onSearchClear} title="Clear">
+                rightSection={<ActionIcon variant="subtle" onClick={onSearchClear} title={t("Clear")}>
                     <Icon.XLg size="1rem" color="var(--mantine-color-red-6)" />
                 </ActionIcon>}
-                placeholder="search files"
+                placeholder={t("search files")}
                 onInput={onSearchInput}
                 classNames={{
                     root: classes.searchRoot,
@@ -304,6 +308,7 @@ function SearchBox({ setSearchTerms }: {
 export function FileTreeTable(props: FileTreeTableProps) {
     const config = useContext(ConfigContext);
     const serverConfig = useContext(ServerConfigContext);
+    const { t } = useTranslation();
     const onCheckboxChange = props.onCheckboxChange;
 
     const nameSortFunc = useCallback(
@@ -326,13 +331,13 @@ export function FileTreeTable(props: FileTreeTableProps) {
                 />;
             };
             const column: ColumnDef<FileDirEntryView> = {
-                header: field.label,
+                header: t(field.label),
                 accessorKey: field.name,
                 cell,
             };
             if (field.name === "name") column.sortingFn = nameSortFunc;
             return column;
-        }), [props.brief, props.fileTree, nameSortFunc, onCheckboxChange]);
+        }), [props.brief, props.fileTree, nameSortFunc, onCheckboxChange, t]);
 
     const getRowId = useCallback((row: FileDirEntryView) => row.fullpath, []);
     const getSubRows = useCallback((row: FileDirEntryView) => row.subrows, []);
@@ -348,7 +353,7 @@ export function FileTreeTable(props: FileTreeTableProps) {
             path = pathMapFromServer(path, serverConfig);
             invoke("shell_open", { path, reveal }).catch(() => {
                 notifications.show({
-                    title: "Error opening path",
+                    title: i18n.t("Error opening path"),
                     message: path,
                     color: "red",
                 });
@@ -459,6 +464,7 @@ function FiletreeContextMenu(props: {
     toggleFileSearchBox: () => void,
 }) {
     const config = useContext(ConfigContext);
+    const { t } = useTranslation();
 
     const { onEntryOpen } = props;
     const onOpen = useCallback((reveal: boolean) => {
@@ -488,7 +494,7 @@ function FiletreeContextMenu(props: {
             {
                 onSuccess: () => {
                     notifications.show({
-                        message: "Priority updated",
+                        message: i18n.t("Priority updated"),
                         color: "green",
                     });
                 },
@@ -514,7 +520,7 @@ function FiletreeContextMenu(props: {
             {
                 onSuccess: () => {
                     notifications.show({
-                        message: "Files updated",
+                        message: i18n.t("Files updated"),
                         color: "green",
                     });
                 },
@@ -537,14 +543,14 @@ function FiletreeContextMenu(props: {
                     leftSection={<Icon.BoxArrowUpRight size="1.1rem" />}
                     disabled={props.currentRow === ""}
                 >
-                    <Text fw="bold">Open</Text>
+                    <Text fw="bold">{t("Open")}</Text>
                 </Menu.Item>
                 <Menu.Item
                     onClick={() => { onOpen(true); }}
                     leftSection={<Icon.Folder2Open size="1.1rem" />}
                     disabled={props.currentRow === ""}
                 >
-                    <Text>Open folder</Text>
+                    <Text>{t("Open folder")}</Text>
                 </Menu.Item>
                 <Menu.Divider />
             </>}
@@ -553,21 +559,21 @@ function FiletreeContextMenu(props: {
                 leftSection={<Icon.CircleFill color="tomato" size="1.1rem" />}
                 disabled={props.selected.length === 0}
             >
-                High priority
+                {t("High priority")}
             </Menu.Item>
             <Menu.Item
                 onClick={() => { setPriority("priority-normal"); }}
                 leftSection={<Icon.CircleFill color="seagreen" size="1.1rem" />}
                 disabled={props.selected.length === 0}
             >
-                Normal priority
+                {t("Normal priority")}
             </Menu.Item>
             <Menu.Item
                 onClick={() => { setPriority("priority-low"); }}
                 leftSection={<Icon.CircleFill color="gold" size="1.1rem" />}
                 disabled={props.selected.length === 0}
             >
-                Low priority
+                {t("Low priority")}
             </Menu.Item>
             <Menu.Divider />
             <Menu.Item
@@ -575,40 +581,40 @@ function FiletreeContextMenu(props: {
                 leftSection={<Checkbox checked readOnly />}
                 disabled={props.selected.length === 0}
             >
-                Set wanted
+                {t("Set wanted")}
             </Menu.Item>
             <Menu.Item
                 onClick={() => { setWanted(false); }}
                 leftSection={<Checkbox readOnly />}
                 disabled={props.selected.length === 0}
             >
-                Set unwanted
+                {t("Set unwanted")}
             </Menu.Item>
             <Menu.Divider />
             <Menu.Item
                 onClick={() => { props.setExpanded?.(true); }}
                 leftSection={<Icon.PlusSquare size="1.1rem" />}
             >
-                Expand all
+                {t("Expand all")}
             </Menu.Item>
             <Menu.Item
                 onClick={() => { props.setExpanded?.(false); }}
                 leftSection={<Icon.DashSquare size="1.1rem" />}
             >
-                Collapse all
+                {t("Collapse all")}
             </Menu.Item>
             <Menu.Divider />
             <Menu.Item
                 onClick={props.toggleFileSearchBox}
                 leftSection={<Icon.Search size="1.1rem" />}
             >
-                Toggle search
+                {t("Toggle search")}
             </Menu.Item>
             <Menu.Item
                 onClick={toggleFlatFileTree}
                 leftSection={<Checkbox checked={!flatFileTree} readOnly />}
             >
-                Show as tree
+                {t("Show as tree")}
             </Menu.Item>
         </ContextMenu>
     );

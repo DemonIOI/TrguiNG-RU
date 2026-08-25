@@ -39,6 +39,8 @@ import type { ModalCallbacks } from "components/modals/servermodals";
 import type { TorrentActionMethodsType } from "rpc/client";
 import * as Icon from "react-bootstrap-icons";
 import { useHotkeysContext } from "hotkeys";
+import { useTranslation } from "react-i18next";
+import i18n from "i18n";
 const { TAURI, invoke, copyToClipboard } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
 interface TableFieldProps {
@@ -209,7 +211,7 @@ function NameField(props: TableFieldProps) {
                 { torrentId: props.torrent.id, path, name },
                 {
                     onSettled: onEnd,
-                    onError: () => { notifications.show({ color: "red", message: "Failed to rename torrent" }); },
+                    onError: () => { notifications.show({ color: "red", message: i18n.t("Failed to rename torrent") }); },
                 });
         }
     }, [mutation, props.torrent.id, props.torrent.name]);
@@ -226,9 +228,10 @@ function NameField(props: TableFieldProps) {
 }
 
 function BoolField(props: TableFieldProps) {
+    const { t } = useTranslation();
     return (
         <div>
-            {props.torrent[props.fieldName] ? "Yes" : "No"}
+            {props.torrent[props.fieldName] ? t("Yes") : t("No")}
         </div>
     );
 }
@@ -351,10 +354,11 @@ export function LabelsField(props: TableFieldProps) {
 }
 
 export function StatusField(props: TableFieldProps) {
-    let status: string = StatusStrings[props.torrent.status];
-    if (props.torrent.status === Status.downloading && props.torrent.pieceCount === 0) status = "Magnetizing";
+    const { t } = useTranslation();
+    let status: string = t(StatusStrings[props.torrent.status], { context: "status" });
+    if (props.torrent.status === Status.downloading && props.torrent.pieceCount === 0) status = t("Magnetizing", { context: "status" });
 
-    const sequential = (props.torrent.status === Status.downloading && props.torrent.sequential_download === true) ? " sequentially" : "";
+    const sequential = (props.torrent.status === Status.downloading && props.torrent.sequential_download === true) ? t(" sequentially") : "";
     return <div>{status + sequential}</div>;
 }
 
@@ -368,14 +372,15 @@ export function DateField(props: TableFieldProps) {
 
 export function DateDiffField(props: TableFieldProps) {
     const config = useContext(ConfigContext);
+    const { t } = useTranslation();
     const date = props.torrent[props.fieldName] > 0
         ? timestampToDateString(props.torrent[props.fieldName], config)
         : "";
     const seconds = Math.floor(Date.now() / 1000) - props.torrent[props.fieldName];
     return <div title={date} style={{ width: "100%", textAlign: "right" }}>
         {seconds < 30
-            ? "now"
-            : date === "" ? "" : `${secondsToHumanReadableStr(seconds)} ago`}
+            ? t("now")
+            : date === "" ? "" : t("{{time}} ago", { time: secondsToHumanReadableStr(seconds) })}
     </div>;
 }
 
@@ -409,20 +414,20 @@ function PercentBarField(props: TableFieldProps) {
     />;
 }
 
-const Columns = AllFields.map((f): ColumnDef<Torrent> => {
+const Columns = (t: (key: string) => string) => AllFields.map((f): ColumnDef<Torrent> => {
     const cell = (props: CellContext<Torrent, unknown>) => {
         return <f.component fieldName={f.name} torrent={props.row.original} />;
     };
     if (isTableFieldWithAccessor(f)) {
         return {
-            header: f.label,
+            header: t(f.label),
             accessorFn: f.accessorFn,
             id: f.columnId,
             cell,
         };
     }
     return {
-        header: f.label,
+        header: t(f.label),
         accessorKey: f.name,
         cell,
     };
@@ -470,6 +475,7 @@ export function TorrentTable(props: {
     scrollToRow?: { id: string },
 }) {
     const serverConfig = useContext(ServerConfigContext);
+    const { t } = useTranslation();
 
     const getRowId = useCallback((t: Torrent) => String(t.id), []);
 
@@ -490,7 +496,7 @@ export function TorrentTable(props: {
             path = pathMapFromServer(path, serverConfig);
             invoke("shell_open", { path, reveal }).catch(() => {
                 notifications.show({
-                    title: "Error opening path",
+                    title: i18n.t("Error opening path"),
                     message: path,
                     color: "red",
                 });
@@ -515,7 +521,7 @@ export function TorrentTable(props: {
             />
             <TrguiTable<Torrent> {...{
                 tablename: "torrents",
-                columns: Columns,
+                columns: Columns(t),
                 data: props.torrents,
                 getRowId,
                 selected,
@@ -539,6 +545,7 @@ function TorrentContextMenu(props: {
     const serverData = useServerTorrentData();
     const serverSelected = useServerSelectedTorrents();
     const rpcVersion = useServerRpcVersion();
+    const { t } = useTranslation();
 
     const { onRowDoubleClick } = props;
     const onOpen = useCallback((reveal: boolean) => {
@@ -576,7 +583,7 @@ function TorrentContextMenu(props: {
         copyToClipboard(links.join("\n"));
 
         notifications.show({
-            message: `Magnet ${serverSelected.size > 1 ? "links" : "link"} copied to clipboard`,
+            message: i18n.t(serverSelected.size > 1 ? "Magnet links copied to clipboard" : "Magnet link copied to clipboard"),
             color: "green",
         });
     }, [serverData.torrents, serverSelected]);
@@ -601,53 +608,53 @@ function TorrentContextMenu(props: {
                         leftSection={<Icon.BoxArrowUpRight size="1.1rem" />}
                         disabled={serverData.current === undefined}
                     >
-                        <Text fw="bold">Open</Text>
+                        <Text fw="bold">{t("Open")}</Text>
                     </Menu.Item>
                     <Menu.Item
                         onClick={() => { onOpen(true); }}
                         leftSection={<Icon.Folder2Open size="1.1rem" />}
                         disabled={serverData.current === undefined}
                     >
-                        <Text>Open folder</Text>
+                        <Text>{t("Open folder")}</Text>
                     </Menu.Item>
                     <Menu.Divider />
                 </>}
                 <Menu.Item
-                    onClick={() => { torrentAction("torrent-start-now", "Torrents started"); }}
+                    onClick={() => { torrentAction("torrent-start-now", i18n.t("Torrents started")); }}
                     leftSection={<Icon.LightningFill size="1.1rem" />}
                     disabled={serverSelected.size === 0}
                 >
-                    Force start
+                    {t("Force start")}
                 </Menu.Item>
                 <Menu.Item
-                    onClick={() => { torrentAction("torrent-start", "Torrents started"); }}
+                    onClick={() => { torrentAction("torrent-start", i18n.t("Torrents started")); }}
                     leftSection={<Icon.PlayCircleFill size="1.1rem" />}
                     rightSection={<Kbd>F3</Kbd>}
                     disabled={serverSelected.size === 0}
                 >
-                    Start
+                    {t("Start")}
                 </Menu.Item>
                 <Menu.Item
-                    onClick={() => { torrentAction("torrent-stop", "Torrents stopped"); }}
+                    onClick={() => { torrentAction("torrent-stop", i18n.t("Torrents stopped")); }}
                     leftSection={<Icon.PauseCircleFill size="1.1rem" />}
                     rightSection={<Kbd>F4</Kbd>}
                     disabled={serverSelected.size === 0}
                 >
-                    Pause
+                    {t("Pause")}
                 </Menu.Item>
                 <Menu.Item
-                    onClick={() => { torrentAction("torrent-verify", "Torrents verification started"); }}
+                    onClick={() => { torrentAction("torrent-verify", i18n.t("Torrents verification started")); }}
                     leftSection={<Icon.CheckAll size="1.1rem" />}
                     disabled={serverSelected.size === 0}
                 >
-                    Verify
+                    {t("Verify")}
                 </Menu.Item>
                 <Menu.Item
-                    onClick={() => { torrentAction("torrent-reannounce", "Torrents are reannounced"); }}
+                    onClick={() => { torrentAction("torrent-reannounce", i18n.t("Torrents are reannounced")); }}
                     leftSection={<Icon.Wifi size="1.1rem" />}
                     disabled={serverSelected.size === 0}
                 >
-                    Reannounce
+                    {t("Reannounce")}
                 </Menu.Item>
                 <Menu.Item
                     onClick={copyMagnetLinks}
@@ -655,9 +662,9 @@ function TorrentContextMenu(props: {
                     disabled={serverSelected.size === 0}
                     rightSection={<Kbd>{`${modKeyString()} C`}</Kbd>}
                 >
-                    Copy magnet
+                    {t("Copy magnet")}
                     {" "}
-                    {serverSelected.size > 1 ? "links" : "link"}
+                    {serverSelected.size > 1 ? t("links") : t("link")}
                 </Menu.Item>
                 <Menu.Sub openDelay={120} closeDelay={150}>
                     <Menu.Sub.Target>
@@ -666,34 +673,34 @@ function TorrentContextMenu(props: {
                             rightSection={<Icon.ChevronRight size="0.8rem" />}
                             disabled={serverSelected.size === 0}
                         >
-                            Queue
+                            {t("Queue")}
                         </Menu.Sub.Item>
                     </Menu.Sub.Target>
 
                     <Menu.Sub.Dropdown>
                         <Menu.Item
-                            onClick={() => { torrentAction("queue-move-top", "Torrents queue updated"); }}
+                            onClick={() => { torrentAction("queue-move-top", i18n.t("Torrents queue updated")); }}
                             leftSection={<Icon.ChevronDoubleUp size="1.1rem" />}
                         >
-                            Move to top
+                            {t("Move to top")}
                         </Menu.Item>
                         <Menu.Item
-                            onClick={() => { torrentAction("queue-move-up", "Torrents queue updated"); }}
+                            onClick={() => { torrentAction("queue-move-up", i18n.t("Torrents queue updated")); }}
                             leftSection={<Icon.ChevronUp size="1.1rem" />}
                         >
-                            Move up
+                            {t("Move up")}
                         </Menu.Item>
                         <Menu.Item
-                            onClick={() => { torrentAction("queue-move-down", "Torrents queue updated"); }}
+                            onClick={() => { torrentAction("queue-move-down", i18n.t("Torrents queue updated")); }}
                             leftSection={<Icon.ChevronDown size="1.1rem" />}
                         >
-                            Move down
+                            {t("Move down")}
                         </Menu.Item>
                         <Menu.Item
-                            onClick={() => { torrentAction("queue-move-bottom", "Torrents queue updated"); }}
+                            onClick={() => { torrentAction("queue-move-bottom", i18n.t("Torrents queue updated")); }}
                             leftSection={<Icon.ChevronDoubleDown size="1.1rem" />}
                         >
-                            Move to bottom
+                            {t("Move to bottom")}
                         </Menu.Item>
                     </Menu.Sub.Dropdown>
                 </Menu.Sub>
@@ -704,7 +711,7 @@ function TorrentContextMenu(props: {
                     disabled={serverSelected.size === 0}
                     rightSection={<Kbd>F6</Kbd>}
                 >
-                    Move...
+                    {t("Move...")}
                 </Menu.Item>
                 <Menu.Item
                     onClick={() => props.modals.current?.setLabels()}
@@ -712,7 +719,7 @@ function TorrentContextMenu(props: {
                     disabled={serverSelected.size === 0}
                     rightSection={<Kbd>F7</Kbd>}
                 >
-                    Set labels...
+                    {t("Set labels...")}
                 </Menu.Item>
                 <Menu.Item
                     onClick={() => props.modals.current?.remove()}
@@ -720,7 +727,7 @@ function TorrentContextMenu(props: {
                     disabled={serverSelected.size === 0}
                     rightSection={<Kbd>del</Kbd>}
                 >
-                    Remove...
+                    {t("Remove...")}
                 </Menu.Item>
                 <Menu.Divider />
                 <Menu.Item
@@ -728,14 +735,14 @@ function TorrentContextMenu(props: {
                     leftSection={<Icon.Wifi size="1.1rem" />}
                     disabled={serverSelected.size === 0 || (serverSelected.size > 1 && rpcVersion < 17)}
                 >
-                    Trackers...
+                    {t("Trackers...")}
                 </Menu.Item>
                 <Menu.Item
                     onClick={() => props.modals.current?.editTorrent()}
                     leftSection={<Icon.GearFill size="1.1rem" />}
                     disabled={serverSelected.size === 0}
                 >
-                    Properties...
+                    {t("Properties...")}
                 </Menu.Item>
             </Box>
         </ContextMenu>

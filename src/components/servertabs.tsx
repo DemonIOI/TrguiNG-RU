@@ -24,6 +24,7 @@ import type { ClientManager } from "../clientmanager";
 import { ActionIcon, Menu, Tabs } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
 import classes from "./servertabs.module.css";
+import { useTranslation } from "react-i18next";
 
 const { appWindow, invoke } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
@@ -42,6 +43,7 @@ export interface ServerTabsRef {
 
 export const ServerTabs = React.forwardRef<ServerTabsRef, ServerTabsProps>(function ServerTabs(props, ref) {
     const config = useContext(ConfigContext);
+    const { t } = useTranslation();
 
     const [tabs, setTabs] = useState({
         openTabs: config.getOpenTabs(),
@@ -189,7 +191,7 @@ export const ServerTabs = React.forwardRef<ServerTabsRef, ServerTabsProps>(funct
                         </Menu.Target>
 
                         <Menu.Dropdown>
-                            <Menu.Label>Connect</Menu.Label>
+                            <Menu.Label>{t("Connect")}</Menu.Label>
                             {unopenedTabs.map((tab) =>
                                 <Menu.Item key={tab} onClick={() => { openTab(tab); }}>{tab}</Menu.Item>)}
                         </Menu.Dropdown>

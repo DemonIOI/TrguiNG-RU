@@ -38,6 +38,7 @@ import { ToolbarButton } from "./toolbar";
 import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
 import "css/custom.css";
+import { useTranslation } from "react-i18next";
 
 const { appWindow, invoke, makeCreateTorrentView } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
@@ -49,6 +50,7 @@ interface PassEventData {
 function CreateTorrentButton() {
     const config = useContext(ConfigContext);
     const colorScheme = useComputedColorScheme();
+    const { t } = useTranslation();
 
     useEffect(() => {
         const unlisten = appWindow.listen<PassEventData>("pass-from-window", ({ payload: data }) => {
@@ -79,7 +81,7 @@ function CreateTorrentButton() {
             variant="default"
             size="lg"
             onClick={onClick}
-            title={`Create new torrent file (${modKeyString()} + T)`}
+            title={t(`Create new torrent file (${modKeyString()} + T)`)}
             my="auto"
         >
             <Icon.Stars size="1.1rem" />
@@ -99,6 +101,7 @@ export function App(props: React.PropsWithChildren) {
 
 export default function TauriApp() {
     const config = useContext(ConfigContext);
+    const { t } = useTranslation();
     const clientManager = useMemo(() => {
         const cm = new ClientManager(config);
         config.getOpenTabs().forEach((tab) => {
@@ -159,7 +162,7 @@ export default function TauriApp() {
                         size="lg"
                         variant="default"
                         my="auto"
-                        title="Configure servers"
+                        title={t("Configure servers")}
                         onClick={serverConfigHandlers.open}
                     >
                         <Icon.GearFill size="1.1rem" />
@@ -173,10 +176,10 @@ export default function TauriApp() {
                                 hostname={clientManager.getHostname(currentServer.name)}
                                 tabsRef={tabsRef}
                                 toolbarExtra={!showTabStrip && <>
-                                    <ToolbarButton title={`Create torrent (${modKeyString()} + T)`} onClick={onCreateTorrent}>
+                                    <ToolbarButton title={t(`Create torrent (${modKeyString()} + T)`)} onClick={onCreateTorrent}>
                                         <Icon.Stars size="1.5rem" />
                                     </ToolbarButton>
-                                    <ToolbarButton title="Configure servers" onClick={serverConfigHandlers.open}>
+                                    <ToolbarButton title={t("Configure servers")} onClick={serverConfigHandlers.open}>
                                         <Icon.GearFill size="1.5rem" />
                                     </ToolbarButton>
                                     {tabsRef.current?.getOpenTabs() !== undefined && tabsRef.current?.getOpenTabs()?.length > 1
@@ -188,7 +191,7 @@ export default function TauriApp() {
                                             middlewares={{ shift: true, flip: true }}
                                         >
                                             <Menu.Target>
-                                                <ToolbarButton title="Switch server">
+                                                <ToolbarButton title={t("Switch server")}>
                                                     <Icon.Diagram2 size="1.5rem" />
                                                 </ToolbarButton>
                                             </Menu.Target>
@@ -223,7 +226,7 @@ export default function TauriApp() {
                             })}
                             <Box style={{ flexGrow: 1 }} />
                             <Button onClick={serverConfigHandlers.open}>
-                                Configure servers
+                                {t("Configure servers")}
                             </Button>
                         </Stack>
                     </Flex>}

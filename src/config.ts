@@ -22,6 +22,7 @@ import type {
 } from "@tanstack/react-table";
 import type { MantineColorScheme, DefaultMantineColor } from "@mantine/core";
 import type { PriorityNumberType } from "rpc/transmission";
+import { detectLanguage } from "i18n";
 const { readConfigText, writeConfigText } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
 export interface ServerConnection {
@@ -153,6 +154,7 @@ interface Settings {
         fontSize: number,
     },
     interface: {
+        language: string,
         theme: MantineColorScheme,
         tables: Record<TableName, TableSettings>,
         sashSizes: Record<SplitType, [number, number]>,
@@ -266,6 +268,7 @@ const DefaultSettings: Settings = {
         fontSize: 0.9,
     },
     interface: {
+        language: detectLanguage(),
         theme: "auto",
         tables: Object.fromEntries(TableNames.map((table) => [table, {
             columns: [],

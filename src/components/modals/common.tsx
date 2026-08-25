@@ -28,6 +28,8 @@ import { pathMapFromServer, pathMapToServer } from "trutil";
 import * as Icon from "react-bootstrap-icons";
 import { useServerSelectedTorrents, useServerTorrentData } from "rpc/torrent";
 import { useHotkeysContext } from "hotkeys";
+import { useTranslation } from "react-i18next";
+import i18n from "i18n";
 const { TAURI, dialogOpen } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
 export interface ModalState {
@@ -56,6 +58,8 @@ interface SaveCancelModalProps extends ModalProps {
 }
 
 export function SaveCancelModal({ onSave, onClose, children, saveLoading, ...other }: SaveCancelModalProps) {
+    const { t } = useTranslation();
+
     return (
         <HkModal onClose={onClose} {...other}>
             <Divider my="sm" />
@@ -63,20 +67,21 @@ export function SaveCancelModal({ onSave, onClose, children, saveLoading, ...oth
             <Divider my="sm" />
             <Group justify="center" gap="md">
                 <Button onClick={onSave} variant="filled" data-autofocus>
-                    {saveLoading === true ? <Loader size="1rem" /> : "Save"}
+                    {saveLoading === true ? <Loader size="1rem" /> : t("Save")}
                 </Button>
-                <Button onClick={onClose} variant="light">Cancel</Button>
+                <Button onClick={onClose} variant="light">{t("Cancel")}</Button>
             </Group>
         </HkModal>
     );
 }
 
 export function LimitedNamesList({ names, limit }: { names: string[], limit?: number }) {
+    const { t } = useTranslation();
     limit = limit ?? 5;
-    const t = names.slice(0, limit);
+    const shownNames = names.slice(0, limit);
 
     return <>
-        {t.map((s, i) => <Text
+        {shownNames.map((s, i) => <Text
             key={i}
             mx="md"
             my="xs"
@@ -85,21 +90,22 @@ export function LimitedNamesList({ names, limit }: { names: string[], limit?: nu
         >
             {s}
         </Text>)}
-        {names.length > limit && <Text mx="xl" mb="md">{`... and ${names.length - limit} more`}</Text>}
+        {names.length > limit && <Text mx="xl" mb="md">{t("... and {{n}} more", { n: names.length - limit })}</Text>}
     </>;
 }
 
 export function TorrentsNames() {
+    const { t } = useTranslation();
     const serverData = useServerTorrentData();
     const serverSelected = useServerSelectedTorrents();
 
     const allNames = useMemo<string[]>(() => {
         if (serverData.current == null || serverSelected.size === 0) {
-            return ["No torrent selected"];
+            return [t("No torrent selected")];
         }
         return serverData.torrents.filter(
             (t) => serverSelected.has(t.id)).map((t) => t.name);
-    }, [serverData, serverSelected]);
+    }, [serverData, serverSelected, t]);
 
     return <LimitedNamesList names={allNames} />;
 }
@@ -148,7 +154,7 @@ export function useTorrentLocation(): LocationData {
     const browseHandler = useCallback(() => {
         const mappedLocation = pathMapFromServer(path, serverConfig);
         dialogOpen({
-            title: "Select directory",
+            title: i18n.t("Select directory"),
             defaultPath: mappedLocation === "" ? undefined : mappedLocation,
             directory: true,
         }).then((directory) => {
@@ -173,6 +179,7 @@ export function useTorrentLocation(): LocationData {
 
 export function TorrentLocation(props: LocationData) {
     const config = useContext(ConfigContext);
+    const { t } = useTranslation();
 
     return (
         <Group align="flex-end">
@@ -227,7 +234,7 @@ export function TorrentLocation(props: LocationData) {
                                             <ActionIcon
                                                 variant="subtle"
                                                 component="div"
-                                                title="Remove path"
+                                                title={t("Remove path")}
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     props.removePath(path);
@@ -238,7 +245,7 @@ export function TorrentLocation(props: LocationData) {
                                             </ActionIcon>
                                         }
                                     >
-                                        {path.length > 0 ? path : "<empty>"}
+                                        {path.length > 0 ? path : t("<empty>")}
                                     </Menu.Item>
                                 ))}
                             </ScrollArea.Autosize>
@@ -250,7 +257,7 @@ export function TorrentLocation(props: LocationData) {
                 autoCapitalize="off"
                 spellCheck="false"
             />
-            {TAURI && <Button onClick={props.browseHandler} disabled={props.disabled}>Browse</Button>}
+            {TAURI && <Button onClick={props.browseHandler} disabled={props.disabled}>{t("Browse")}</Button>}
         </Group>
     );
 }

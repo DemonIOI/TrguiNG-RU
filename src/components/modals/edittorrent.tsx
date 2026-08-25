@@ -24,6 +24,8 @@ import { useMutateTorrent, useTorrentDetails } from "queries";
 import { notifications } from "@mantine/notifications";
 import { Checkbox, Grid, LoadingOverlay, NumberInput } from "@mantine/core";
 import { useServerRpcVersion, useServerSelectedTorrents, useServerTorrentData } from "rpc/torrent";
+import { useTranslation } from "react-i18next";
+import i18n from "i18n";
 
 interface FormValues {
     downloadLimited?: boolean,
@@ -40,6 +42,7 @@ interface FormValues {
 }
 
 export function EditTorrent(props: ModalState) {
+    const { t } = useTranslation();
     const rpcVersion = useServerRpcVersion();
     const serverData = useServerTorrentData();
     const selected = useServerSelectedTorrents();
@@ -92,7 +95,7 @@ export function EditTorrent(props: ModalState) {
                 onError: (e) => {
                     console.error("Failed to update torrent properties", e);
                     notifications.show({
-                        message: "Error updating torrent",
+                        message: i18n.t("Error updating torrent"),
                         color: "red",
                     });
                 },
@@ -109,7 +112,7 @@ export function EditTorrent(props: ModalState) {
                 onClose={props.close}
                 onSave={onSave}
                 centered
-                title="Edit torrent properties"
+                title={t("Edit torrent properties")}
                 mih="25rem"
             >
                 <LoadingOverlay visible={isLoading} />
@@ -120,7 +123,7 @@ export function EditTorrent(props: ModalState) {
                     <Grid.Col span={8}>
                         <Checkbox
                             my="sm"
-                            label="Honor session upload limit"
+                            label={t("Honor session upload limit")}
                             {...form.getInputProps("honorsSessionLimits", { type: "checkbox" })}
                         />
                     </Grid.Col>
@@ -128,13 +131,13 @@ export function EditTorrent(props: ModalState) {
                         {rpcVersion >= 18
                             && <Checkbox
                                 my="sm"
-                                label="Sequential download"
+                                label={t("Sequential download")}
                                 {...form.getInputProps("sequentialDownload", { type: "checkbox" })}
                             />}
                     </Grid.Col>
                     <Grid.Col span={8}>
                         <Checkbox
-                            label="Maximum download speed"
+                            label={t("Maximum download speed")}
                             {...form.getInputProps("downloadLimited", { type: "checkbox" })}
                         />
                     </Grid.Col>
@@ -150,7 +153,7 @@ export function EditTorrent(props: ModalState) {
                     </Grid.Col>
                     <Grid.Col span={8}>
                         <Checkbox
-                            label="Maximum upload speed"
+                            label={t("Maximum upload speed")}
                             {...form.getInputProps("uploadLimited", { type: "checkbox" })}
                         />
                     </Grid.Col>
@@ -165,7 +168,7 @@ export function EditTorrent(props: ModalState) {
                         KB/s
                     </Grid.Col>
                     <Grid.Col span={8}>
-                        Peer limit
+                        {t("Peer limit")}
                     </Grid.Col>
                     <Grid.Col span={2}>
                         <NumberInput
@@ -176,7 +179,7 @@ export function EditTorrent(props: ModalState) {
                     <Grid.Col span={2} />
                     <Grid.Col span={8}>
                         <Checkbox
-                            label="Seed ratio"
+                            label={t("Seed ratio")}
                             checked={form.values.seedRatioMode < 2}
                             indeterminate={form.values.seedRatioMode === 0}
                             onChange={() => { form.setFieldValue("seedRatioMode", (form.values.seedRatioMode + 1) % 3); }}
@@ -195,7 +198,7 @@ export function EditTorrent(props: ModalState) {
                     <Grid.Col span={2} />
                     <Grid.Col span={8}>
                         <Checkbox
-                            label="Stop seeding when inactive for"
+                            label={t("Stop seeding when inactive for")}
                             checked={form.values.seedIdleMode < 2}
                             indeterminate={form.values.seedIdleMode === 0}
                             onChange={() => { form.setFieldValue("seedIdleMode", (form.values.seedIdleMode + 1) % 3); }}
@@ -209,7 +212,7 @@ export function EditTorrent(props: ModalState) {
                         />
                     </Grid.Col>
                     <Grid.Col span={2}>
-                        minutes
+                        {t("minutes")}
                     </Grid.Col>
                 </Grid>
             </SaveCancelModal>}

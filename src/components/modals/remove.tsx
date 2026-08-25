@@ -24,9 +24,12 @@ import { useRemoveTorrents } from "queries";
 import { notifications } from "@mantine/notifications";
 import { useServerSelectedTorrents } from "rpc/torrent";
 import { ConfigContext } from "config";
+import { useTranslation } from "react-i18next";
+import i18n from "i18n";
 
 export function RemoveModal(props: ModalState) {
     const config = useContext(ConfigContext);
+    const { t } = useTranslation();
     const serverSelected = useServerSelectedTorrents();
     const [deleteData, setDeleteData] = useState<boolean>(false);
 
@@ -58,7 +61,7 @@ export function RemoveModal(props: ModalState) {
                 onError: (e) => {
                     console.error("Error removing torrents", e);
                     notifications.show({
-                        message: "Error removing torrents",
+                        message: i18n.t("Error removing torrents"),
                         color: "red",
                     });
                 },
@@ -71,15 +74,15 @@ export function RemoveModal(props: ModalState) {
         <HkModal
             opened={props.opened}
             onClose={props.close}
-            title="Remove torrents"
+            title={t("Remove torrents")}
             centered
             size="lg"
         >
             <Divider my="sm" />
-            <Text mb="md">Are you sure you want to remove following torrents?</Text>
+            <Text mb="md">{t("Are you sure you want to remove following torrents?")}</Text>
             <TorrentsNames />
             <Checkbox
-                label="Delete torrent data"
+                label={t("Delete torrent data")}
                 checked={deleteData}
                 onChange={onDeleteDataChanged}
                 my="xl"
@@ -92,9 +95,9 @@ export function RemoveModal(props: ModalState) {
                     color="red"
                     data-autofocus
                 >
-                    {deleteData ? "Delete" : "Remove"}
+                    {deleteData ? t("Delete") : t("Remove")}
                 </Button>
-                <Button onClick={props.close} variant="light">Cancel</Button>
+                <Button onClick={props.close} variant="light">{t("Cancel")}</Button>
             </Group>
         </HkModal>
     );

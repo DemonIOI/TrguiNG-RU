@@ -284,7 +284,18 @@ pub async fn list_system_fonts() -> Vec<String> {
 }
 
 #[tauri::command]
-pub fn create_tray(app_handle: tauri::AppHandle) {
+pub fn create_tray(
+    app_handle: tauri::AppHandle,
+    show_text: Option<String>,
+    hide_text: Option<String>,
+    quit_text: Option<String>,
+) {
+    let defaults = tray::TrayText::default();
+    tray::set_tray_text(tray::TrayText {
+        show: show_text.unwrap_or(defaults.show),
+        hide: hide_text.unwrap_or(defaults.hide),
+        quit: quit_text.unwrap_or(defaults.quit),
+    });
     if app_handle.tray_by_id(tray::TRAY_ID).is_none() {
         tray::create_tray(app_handle);
     }

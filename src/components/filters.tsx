@@ -27,6 +27,7 @@ import { Box, Divider, Flex, Menu } from "@mantine/core";
 import { bytesToHumanReadableStr, eventHasModKey } from "trutil";
 import { useContextMenu } from "./contextmenu";
 import { MemoSectionsContextMenu, getSectionsMap } from "./sectionscontextmenu";
+import { useTranslation } from "react-i18next";
 
 export interface TorrentFilter {
     id: string,
@@ -184,6 +185,8 @@ function filterOnKeyDown(event: React.KeyboardEvent<HTMLElement>) {
 }
 
 const FilterRow = React.memo(function FilterRow(props: FilterRowProps) {
+    const { t } = useTranslation();
+
     return <Flex
         align="center"
         gap="sm"
@@ -199,7 +202,7 @@ const FilterRow = React.memo(function FilterRow(props: FilterRowProps) {
         onKeyDown={filterOnKeyDown}
     >
         <div className="icon-container"><props.filter.icon /></div>
-        <div style={{ flexShrink: 1, overflow: "hidden", textOverflow: "ellipsis" }}>{props.filter.name}</div>
+        <div style={{ flexShrink: 1, overflow: "hidden", textOverflow: "ellipsis" }}>{t(props.filter.name, { context: "filter" })}</div>
         <div style={{ flexShrink: 0 }}>{`(${props.stats.count})`}</div>
         {props.showSizes && <>
             <div style={{ flexGrow: 1 }}></div>
@@ -422,6 +425,7 @@ function statCount(torrents: Torrent[]) {
 export const Filters = React.memo(function Filters({ torrents, currentFilters, setCurrentFilters }: FiltersProps) {
     const config = useContext(ConfigContext);
     const serverConfig = useContext(ServerConfigContext);
+    const { t } = useTranslation();
     const [renderKey, forceRender] = useReducer((oldVal: number) => oldVal + 1, 0);
 
     const expandedReducer = useCallback(
@@ -550,7 +554,7 @@ export const Filters = React.memo(function Filters({ torrents, currentFilters, s
                             rightSection={<Icon.ChevronRight size="12" style={{ marginRight: "-0.4rem" }} />}
                             onMouseDown={(e) => { e.stopPropagation(); }}
                         >
-                            Status filters
+                            {t("Status filters")}
                         </Menu.Sub.Item>
                     </Menu.Sub.Target>
 
@@ -562,7 +566,7 @@ export const Filters = React.memo(function Filters({ torrents, currentFilters, s
                                 onClick={() => { onStatusFiltersSubmenuItemClick(index); }}
                                 leftSection={statusFiltersVisibility[f.name] ? <Icon.Check size="1rem" /> : <Box miw="1rem" />}
                             >
-                                {f.name}
+                                {t(f.name, { context: "filter" })}
                             </Menu.Item>)}
                     </Menu.Sub.Dropdown>
                 </Menu.Sub>
@@ -572,23 +576,23 @@ export const Filters = React.memo(function Filters({ torrents, currentFilters, s
                     leftSection={compactDirectories ? <Icon.Check size="1rem" /> : <Box miw="1rem" />}
                     onClick={onCompactDirectoriesClick}
                 >
-                    Compact Directories
+                    {t("Compact Directories")}
                 </Menu.Item>
                 <Menu.Item
                     leftSection={recursiveDirectories ? <Icon.Check size="1rem" /> : <Box miw="1rem" />}
                     onClick={onRecursiveDirectoriesClick}
                 >
-                    Recursive Directories
+                    {t("Recursive Directories")}
                 </Menu.Item>
                 <Menu.Item
                     leftSection={showSizes ? <Icon.Check size="1rem" /> : <Box miw="1rem" />}
                     onClick={onShowSizesClick}
                 >
-                    Show sizes
+                    {t("Show sizes")}
                 </Menu.Item>
             </MemoSectionsContextMenu>
             {sections[sectionsMap.Status].visible && <div style={{ order: sectionsMap.Status }}>
-                <Divider mx="sm" label="Status" labelPosition="center" />
+                <Divider mx="sm" label={t("Status")} labelPosition="center" />
                 {statusFilters.map((f) =>
                     (f.required === true || statusFiltersVisibility[f.name])
                     && <FilterRow
@@ -605,7 +609,7 @@ export const Filters = React.memo(function Filters({ torrents, currentFilters, s
                 <Divider
                     mx="sm"
                     mt="md"
-                    label="Directories"
+                    label={t("Directories")}
                     labelPosition="center"
                 />
                 {dirs.map((d) =>
@@ -622,7 +626,7 @@ export const Filters = React.memo(function Filters({ torrents, currentFilters, s
                 <Divider
                     mx="sm"
                     mt="md"
-                    label="Labels"
+                    label={t("Labels")}
                     labelPosition="center"
                 />
                 <FilterRow
@@ -647,7 +651,7 @@ export const Filters = React.memo(function Filters({ torrents, currentFilters, s
                 <Divider
                     mx="sm"
                     mt="md"
-                    label="Trackers"
+                    label={t("Trackers")}
                     labelPosition="center"
                 />
                 {Object.keys(trackers).sort().map((tracker) =>

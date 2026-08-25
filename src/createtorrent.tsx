@@ -19,12 +19,16 @@
 import React, { lazy, Suspense } from "react";
 import "@mantine/core/styles.css";
 import { createRoot } from "react-dom/client";
+import { Config } from "./config";
+import { initI18n } from "./i18n";
 
 const CreateTorrentForm = lazy(async () => await import(/* webpackChunkName: "createtorrentform" */ "components/createtorrentform"));
 const CustomMantineProvider = lazy(
     async () => await import("components/mantinetheme"));
 
 async function run() {
+    const config = await new Config().read();
+    initI18n(config.values.interface.language);
     const appnode = document.getElementById("app") as HTMLElement;
     const app = createRoot(appnode);
 

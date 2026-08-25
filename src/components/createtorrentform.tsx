@@ -23,6 +23,8 @@ import { appVersion } from "./modals/version";
 import { ProgressBar } from "./progressbar";
 import { bytesToHumanReadableStr } from "trutil";
 import classes from "./createtorrentform.module.css";
+import { useTranslation } from "react-i18next";
+import i18n from "i18n";
 const { appWindow, invoke, dialogOpen, dialogSave } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
 interface FormValues {
@@ -44,9 +46,9 @@ const textAreaClassNames = {
 };
 
 const byteLabel = (b: number) => {
-    if (b >= 1024 * 1024) return `${b / 1024 / 1024} MB`;
-    if (b >= 1024) return `${b / 1024} KB`;
-    return `${b} B`;
+    if (b >= 1024 * 1024) return `${b / 1024 / 1024} ${i18n.t("MB")}`;
+    if (b >= 1024) return `${b / 1024} ${i18n.t("KB")}`;
+    return `${b} ${i18n.t("B")}`;
 };
 
 interface PassEventData {
@@ -77,6 +79,7 @@ interface InfobarState {
 }
 
 export default function CreateTorrentForm() {
+    const { t } = useTranslation();
     const { setColorScheme } = useMantineColorScheme();
     const [defaultTrackers, setDefaultTrackers] = useState<string[]>([]);
     const [pieces, setPieces] = useState({
@@ -128,7 +131,7 @@ export default function CreateTorrentForm() {
             if (sizes.files === -1) {
                 setState({
                     state: "error",
-                    error: "Failed to calculate file sizes",
+                    error: i18n.t("Failed to calculate file sizes"),
                     hash: "",
                 });
                 return;
@@ -152,7 +155,7 @@ export default function CreateTorrentForm() {
 
     const onBrowseFile = useCallback(() => {
         dialogOpen({
-            title: "Select file",
+            title: i18n.t("Select file"),
             defaultPath: form.values.path === "" ? undefined : form.values.path,
             multiple: false,
         }).then(setPathAndCalculate).catch(console.error);
@@ -160,7 +163,7 @@ export default function CreateTorrentForm() {
 
     const onBrowseDirectory = useCallback(() => {
         dialogOpen({
-            title: "Select directory",
+            title: i18n.t("Select directory"),
             defaultPath: form.values.path === "" ? undefined : form.values.path,
             directory: true,
         }).then(setPathAndCalculate).catch(console.error);
@@ -184,7 +187,7 @@ export default function CreateTorrentForm() {
                         clearInterval(timer.current);
                     }
                     if (result.notFound !== undefined) {
-                        setState({ state: "error", error: "Torrent create request not found on backend", hash: "" });
+                        setState({ state: "error", error: i18n.t("Torrent create request not found on backend"), hash: "" });
                         clearInterval(timer.current);
                     }
                     if (result.inProgress !== undefined) {
@@ -211,10 +214,10 @@ export default function CreateTorrentForm() {
 
     const onSave = useCallback(() => {
         dialogSave({
-            title: "Save torrent file",
+            title: i18n.t("Save torrent file"),
             defaultPath: form.values.name,
             filters: [{
-                name: "Torrent",
+                name: i18n.t("Torrent"),
                 extensions: ["torrent"],
             }],
         }).then((path) => {
@@ -246,7 +249,7 @@ export default function CreateTorrentForm() {
         >
             <Group align="flex-end">
                 <TextInput
-                    label="Select file or directory"
+                    label={t("Select file or directory")}
                     {...form.getInputProps("path")}
                     style={{ flexGrow: 1 }}
                     readOnly
@@ -255,18 +258,18 @@ export default function CreateTorrentForm() {
                     autoCapitalize="off"
                     spellCheck="false"
                 />
-                <Button onClick={onBrowseFile} disabled={browseDisabled}>File</Button>
-                <Button onClick={onBrowseDirectory} disabled={browseDisabled}>Directory</Button>
+                <Button onClick={onBrowseFile} disabled={browseDisabled}>{t("File")}</Button>
+                <Button onClick={onBrowseDirectory} disabled={browseDisabled}>{t("Directory")}</Button>
             </Group>
             <TextInput
-                label="Torrent name"
+                label={t("Torrent name")}
                 {...form.getInputProps("name")}
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck="false"
             />
-            <Text fz="sm">Piece size</Text>
+            <Text fz="sm">{t("Piece size")}</Text>
             <Slider
                 pt="2.5rem"
                 mt="-0.5rem"
@@ -282,11 +285,11 @@ export default function CreateTorrentForm() {
                 onChange={(value) => { form.setFieldValue("pieceLength", 2 ** value); }}
             />
             <TextInput
-                label="Comment"
+                label={t("Comment")}
                 {...form.getInputProps("comment")}
             />
             <TextInput
-                label="Source (leave empty unless required by a private tracker)"
+                label={t("Source (leave empty unless required by a private tracker)")}
                 {...form.getInputProps("source")}
                 autoComplete="off"
                 autoCorrect="off"
@@ -294,12 +297,12 @@ export default function CreateTorrentForm() {
                 spellCheck="false"
             />
             <Checkbox
-                label="Private torrent"
+                label={t("Private torrent")}
                 {...form.getInputProps("private", { type: "checkbox" })}
             />
             <Group align="flex-end">
-                <Box style={{ flexGrow: 1 }}>Tracker list, one per line, empty line between tiers</Box>
-                <Button onClick={addDefaultTrackers}>Add default list</Button>
+                <Box style={{ flexGrow: 1 }}>{t("Tracker list, one per line, empty line between tiers")}</Box>
+                <Button onClick={addDefaultTrackers}>{t("Add default list")}</Button>
             </Group>
             <Textarea
                 classNames={textAreaClassNames}
@@ -308,7 +311,7 @@ export default function CreateTorrentForm() {
             />
             <Textarea
                 classNames={textAreaClassNames}
-                label="Web seed URLs, one per line"
+                label={t("Web seed URLs, one per line")}
                 value={form.values.urlList.join("\n")}
                 onChange={(e) => { form.setFieldValue("urlList", e.target.value.split("\n")); }}
             />
@@ -316,30 +319,30 @@ export default function CreateTorrentForm() {
                 {state.state === "error"
                     && <Text c="red">{state.error}</Text>}
                 {state.state === "calculating"
-                    && <Text>Calculating sizes...</Text>}
+                    && <Text>{t("Calculating sizes...")}</Text>}
                 {state.state === "sizes"
                     && <Text>
-                        {`${state.sizes?.files ?? 1} file${(state.sizes?.files ?? 1) > 1 ? "s" : ""}, `}
+                        {`${state.sizes?.files ?? 1} ${(state.sizes?.files ?? 1) > 1 ? t("files") : t("file")}, `}
                         {`${bytesToHumanReadableStr(state.sizes?.size ?? 0)}, `}
-                        {`${Math.ceil((state.sizes?.size ?? 0) / form.values.pieceLength)} pieces`}
+                        {`${Math.ceil((state.sizes?.size ?? 0) / form.values.pieceLength)} ${t("pieces")}`}
                     </Text>}
                 {state.state === "generating"
                     && <ProgressBar
                         now={pieces.done}
                         max={Math.max(pieces.total, 1)}
-                        label={`Hashing, done ${pieces.done} of ${pieces.total}`}
+                        label={t("Hashing, done {{done}} of {{total}}", { done: pieces.done, total: pieces.total })}
                         animate
                     />}
                 {state.state === "done"
-                    && <Text>{`Torrent infohash: ${state.hash}`}</Text>}
+                    && <Text>{t("Torrent infohash: {{hash}}", { hash: state.hash })}</Text>}
             </Box>
             <Group justify="center">
                 {(["idle", "error", "calculating", "sizes"].includes(state.state))
-                    && <Button miw="10rem" onClick={onGenerate} disabled={state.state === "calculating"}>Generate</Button>}
+                    && <Button miw="10rem" onClick={onGenerate} disabled={state.state === "calculating"}>{t("Generate")}</Button>}
                 {state.state === "generating"
-                    && <Button miw="10rem" onClick={onCancel} color="red">Cancel</Button>}
+                    && <Button miw="10rem" onClick={onCancel} color="red">{t("Cancel")}</Button>}
                 {state.state === "done"
-                    && <Button miw="10rem" onClick={onSave} color="green">Save</Button>}
+                    && <Button miw="10rem" onClick={onSave} color="green">{t("Save")}</Button>}
             </Group>
         </Flex>
     );

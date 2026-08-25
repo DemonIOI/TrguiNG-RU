@@ -24,6 +24,7 @@ import { TrguiTable, useStandardSelect } from "./common";
 import { ProgressBar } from "components/progressbar";
 import { Flex } from "@mantine/core";
 import { ConfigContext } from "config";
+import { useTranslation } from "react-i18next";
 const { TAURI } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 if (TAURI) await import(/* webpackChunkName: "flag-icons" */"flagsshim");
 
@@ -87,7 +88,7 @@ function PercentField(props: TableFieldProps) {
     />;
 }
 
-const Columns = AllFields.map((field): ColumnDef<PeerStats> => {
+const Columns = (t: (key: string) => string) => AllFields.map((field): ColumnDef<PeerStats> => {
     const cell = (props: CellContext<PeerStats, unknown>) => {
         if (field.component !== undefined) {
             return <field.component entry={props.row.original} fieldName={field.name} />;
@@ -96,7 +97,7 @@ const Columns = AllFields.map((field): ColumnDef<PeerStats> => {
         }
     };
     const column: ColumnDef<PeerStats> = {
-        header: field.label,
+        header: t(field.label),
         accessorKey: field.name,
         id: field.columnId,
         accessorFn: field.accessorFn,
@@ -110,11 +111,12 @@ function getRowId(peer: PeerStats) {
 }
 
 export function PeersTable(props: { torrent: Torrent }) {
+    const { t } = useTranslation();
     const [selected, selectedReducer] = useStandardSelect();
 
     return <TrguiTable<PeerStats> {...{
         tablename: "peers",
-        columns: Columns,
+        columns: Columns(t),
         data: props.torrent.peers,
         selected,
         getRowId,

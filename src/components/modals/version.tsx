@@ -26,6 +26,7 @@ import TauriLogo from "svg/tauri.svg";
 import AppLogo from "svg/app.svg";
 import { Github } from "react-bootstrap-icons";
 import { UAParser } from "ua-parser-js";
+import { useTranslation } from "react-i18next";
 const { TAURI } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
 interface AppVersion {
@@ -37,17 +38,18 @@ interface AppVersion {
 export const appVersion: AppVersion = appVersionJson;
 
 export function VersionModal({ opened, close }: ModalState) {
+    const { t } = useTranslation();
     const [frontend, setFrontend] = useState<string>();
 
     useEffect(() => {
         if (opened && frontend === undefined) {
             const { browser, engine, os } = UAParser();
-            let frontend = `${browser.name ?? "unknown"} ${browser.version ?? ""} `;
-            frontend += `(${engine.name ?? "unknown"} ${engine.version ?? ""}) `;
-            frontend += `on ${os.name ?? "unknown"} ${os.version ?? ""}`;
+            let frontend = `${browser.name ?? t("unknown")} ${browser.version ?? ""} `;
+            frontend += `(${engine.name ?? t("unknown")} ${engine.version ?? ""}) `;
+            frontend += `${t("on")} ${os.name ?? t("unknown")} ${os.version ?? ""}`;
             setFrontend(frontend);
         }
-    }, [opened, frontend]);
+    }, [opened, frontend, t]);
 
     return (
         <HkModal
@@ -60,21 +62,21 @@ export function VersionModal({ opened, close }: ModalState) {
             title={<Text size="2em" fw="bold">TrguiNG</Text>}
         >
             <Text>
-                Remote interface for&nbsp;
+                {t("Remote interface for")}&nbsp;
                 <Anchor href="https://transmissionbt.com/" target="_blank" rel="noreferrer">Transmission</Anchor>
-                &nbsp;torrent daemon
+                &nbsp;{t("torrent daemon")}
             </Text>
             <Divider px="sm" my="xl" />
             <Flex gap="md" align="center">
                 <AppLogo style={{ flexShrink: 0 }} />
                 <Grid>
-                    <Grid.Col span={4}>Version</Grid.Col>
+                    <Grid.Col span={4}>{t("Version")}</Grid.Col>
                     <Grid.Col span={8}>{appVersion.gitVersion}</Grid.Col>
-                    <Grid.Col span={4}>Frontend</Grid.Col>
+                    <Grid.Col span={4}>{t("Frontend")}</Grid.Col>
                     <Grid.Col span={8}>{frontend}</Grid.Col>
-                    <Grid.Col span={4}>Build date</Grid.Col>
+                    <Grid.Col span={4}>{t("Build date")}</Grid.Col>
                     <Grid.Col span={8}>{new Date(appVersion.buildDate).toLocaleString()}</Grid.Col>
-                    <Grid.Col span={4}>Source code</Grid.Col>
+                    <Grid.Col span={4}>{t("Source code")}</Grid.Col>
                     <Grid.Col span={8}>
                         <Box component="span" mr="sm"><Github /></Box>
                         <Anchor href="https://github.com/openscopeproject/trguing/" target="_blank" rel="noreferrer">github</Anchor>
@@ -84,7 +86,7 @@ export function VersionModal({ opened, close }: ModalState) {
             </Flex>
             <Divider px="sm" my="xl" />
             <Text ta="center">
-                powered by
+                {t("powered by")}
             </Text>
             <Flex justify="center">
                 <Anchor href="https://react.dev/" target="_blank" rel="noreferrer"><ReactLogo /></Anchor>

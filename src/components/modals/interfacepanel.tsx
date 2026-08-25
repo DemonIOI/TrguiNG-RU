@@ -26,10 +26,13 @@ import { AddTorrentPriorityOptions, AddTorrentStartOptions, DateFormatOptions, D
 import type { AddTorrentPriorityOption, AddTorrentStartOption, ColorSetting, DateFormatOption, DeleteTorrentDataOption, StyleOverrides, TimeFormatOption } from "config";
 import { ColorSchemeToggle } from "components/miscbuttons";
 import * as Icon from "react-bootstrap-icons";
+import { useTranslation } from "react-i18next";
+import i18n, { SupportedLanguages } from "i18n";
 const { TAURI, invoke } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
 export interface InterfaceFormValues {
     interface: {
+        language: string,
         theme?: MantineColorScheme,
         styleOverrides: StyleOverrides,
         skipAddDialog: boolean,
@@ -53,6 +56,7 @@ export interface InterfaceFormValues {
 export function InterfaceSettigsPanel<V extends InterfaceFormValues>(props: { form: UseFormReturnType<V> }) {
     const theme = useMantineTheme();
     const colorScheme = useComputedColorScheme();
+    const { t } = useTranslation();
     const { style, setStyle } = useGlobalStyleOverrides();
     const [systemFonts, setSystemFonts] = useState<string[]>(["Default"]);
 
@@ -116,59 +120,76 @@ export function InterfaceSettigsPanel<V extends InterfaceFormValues>(props: { fo
             setFieldValue("interface.ignoredTrackerPrefixes", prefixes);
             clearFieldError("interface.ignoredTrackerPrefixes");
         } catch {
-            setFieldError("interface.ignoredTrackerPrefixes", "Invalid regex");
+            setFieldError("interface.ignoredTrackerPrefixes", t("Invalid regex"));
         }
-    }, [setFieldValue, setFieldError, clearFieldError]);
+    }, [setFieldValue, setFieldError, clearFieldError, t]);
 
     return (
         <Tabs defaultValue="appearance" orientation="vertical" mih="29rem">
             <Tabs.List>
-                <Tabs.Tab value="appearance" p="lg">Appearance</Tabs.Tab>
-                <Tabs.Tab value="downloads" p="lg">Downloads</Tabs.Tab>
-                <Tabs.Tab value="miscellaneous" p="lg">Miscellaneous</Tabs.Tab>
+                <Tabs.Tab value="appearance" p="lg">{t("Appearance")}</Tabs.Tab>
+                <Tabs.Tab value="downloads" p="lg">{t("Downloads")}</Tabs.Tab>
+                <Tabs.Tab value="miscellaneous" p="lg">{t("Miscellaneous")}</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="appearance" p="lg">
                 <Grid align="center">
                     <Grid.Col span={6}>
-                        Theme
+                        {t("Theme")}
                     </Grid.Col>
                     <Grid.Col span={6}>
                         <ColorSchemeToggle />
                     </Grid.Col>
                     <Grid.Col span={6}>
-                        Font
+                        {t("Language")}
                     </Grid.Col>
                     <Grid.Col span={6}>
-                        <NativeSelect data={systemFonts} value={style.font} onChange={(e) => { setFont(e.currentTarget.value); }} />
+                        <NativeSelect
+                            data={SupportedLanguages.map((l) => ({ value: l.value, label: l.nativeLabel }))}
+                            value={props.form.values.interface.language}
+                            onChange={(e) => {
+                                setFieldValue("interface.language", e.target.value);
+                                void i18n.changeLanguage(e.target.value);
+                            }}
+                        />
                     </Grid.Col>
                     <Grid.Col span={6}>
-                        Text color
+                        {t("Font")}
+                    </Grid.Col>
+                    <Grid.Col span={6}>
+                        <NativeSelect
+                            data={systemFonts.map((f) => ({ value: f, label: f === "Default" ? t("Default") : f }))}
+                            value={style.font}
+                            onChange={(e) => { setFont(e.currentTarget.value); }}
+                        />
+                    </Grid.Col>
+                    <Grid.Col span={6}>
+                        {t("Text color")}
                     </Grid.Col>
                     <Grid.Col span={6}>
                         <ColorChooser value={style[colorScheme].color ?? defaultColor} onChange={setTextColor} />
                     </Grid.Col>
                     <Grid.Col span={6}>
-                        Background
+                        {t("Background")}
                     </Grid.Col>
                     <Grid.Col span={6}>
                         <ColorChooser value={style[colorScheme].backgroundColor ?? defaultBg} onChange={setBgColor} />
                     </Grid.Col>
-                    <Grid.Col span={6}>Progress bars</Grid.Col>
+                    <Grid.Col span={6}>{t("Progress bars")}</Grid.Col>
                     <Grid.Col span={3}>
                         <Checkbox
-                            label="Colorful"
+                            label={t("Colorful")}
                             {...props.form.getInputProps("interface.colorfulProgressbars", { type: "checkbox" })}
                         />
                     </Grid.Col>
                     <Grid.Col span={3}>
                         <Checkbox
-                            label="Animated"
+                            label={t("Animated")}
                             {...props.form.getInputProps("interface.animatedProgressbars", { type: "checkbox" })}
                         />
                     </Grid.Col>
                     <Grid.Col>
                         <Checkbox
-                            label="Custom date/time format"
+                            label={t("Custom date/time format")}
                             mt="lg"
                             {...props.form.getInputProps("interface.useCustomDateTimeFormat", { type: "checkbox" })}
                         />
@@ -195,38 +216,38 @@ export function InterfaceSettigsPanel<V extends InterfaceFormValues>(props: { fo
                 <Grid align="center">
                     <Grid.Col>
                         <Checkbox
-                            label="Skip add torrent dialog"
+                            label={t("Skip add torrent dialog")}
                             {...props.form.getInputProps("interface.skipAddDialog", { type: "checkbox" })}
                         />
                     </Grid.Col>
                     <Grid.Col span={6}>
-                        New torrent start
+                        {t("New torrent start")}
                     </Grid.Col>
                     <Grid.Col span={6}>
                         <NativeSelect
-                            data={AddTorrentStartOptions}
+                            data={AddTorrentStartOptions.map((o) => ({ value: o, label: t(o) }))}
                             value={props.form.values.interface.addTorrentStart}
                             onChange={(e) => { setFieldValue("interface.addTorrentStart", e.target.value as AddTorrentStartOption); }}
                         />
                     </Grid.Col>
                     <Grid.Col span={6}>
-                        New torrent priority
+                        {t("New torrent priority")}
                     </Grid.Col>
                     <Grid.Col span={6}>
                         <NativeSelect
-                            data={AddTorrentPriorityOptions}
+                            data={AddTorrentPriorityOptions.map((o) => ({ value: o, label: t(o) }))}
                             value={props.form.values.interface.addTorrentPriority}
                             onChange={(e) => { setFieldValue("interface.addTorrentPriority", e.target.value as AddTorrentPriorityOption); }}
                         />
                     </Grid.Col>
                     <Grid.Col>
                         <Checkbox
-                            label="Sort download directories history alphabetically"
+                            label={t("Sort download directories history alphabetically")}
                             my="lg"
                             {...props.form.getInputProps("interface.sortLastSaveDirs", { type: "checkbox" })}
                         />
                     </Grid.Col>
-                    <Grid.Col span={9}>Max number of saved download directories</Grid.Col>
+                    <Grid.Col span={9}>{t("Max number of saved download directories")}</Grid.Col>
                     <Grid.Col span={3}>
                         <NumberInput
                             min={1}
@@ -239,7 +260,7 @@ export function InterfaceSettigsPanel<V extends InterfaceFormValues>(props: { fo
                             minRows={6}
                             maxRows={6}
                             autosize
-                            label="Preconfigured directories (one per line)"
+                            label={t("Preconfigured directories (one per line)")}
                             value={props.form.values.interface.preconfiguredDirs.join("\n")}
                             onChange={(e) => {
                                 props.form.setFieldValue(
@@ -254,15 +275,14 @@ export function InterfaceSettigsPanel<V extends InterfaceFormValues>(props: { fo
                             value={props.form.values.interface.preconfiguredLabels}
                             onChange={setPreconfiguredLabels}
                             label={<Box>
-                                <span>Preconfigured labels</span>
+                                <span>{t("Preconfigured labels")}</span>
                                 <HoverCard width={280} shadow="md">
                                     <HoverCard.Target>
                                         <Icon.Question />
                                     </HoverCard.Target>
                                     <HoverCard.Dropdown>
                                         <Text size="sm">
-                                            These labels will always be present in the suggestions list
-                                            and filters even if no existing torrents have them.
+                                            {t("These labels will always be present in the suggestions list and filters even if no existing torrents have them.")}
                                         </Text>
                                     </HoverCard.Dropdown>
                                 </HoverCard>
@@ -274,11 +294,11 @@ export function InterfaceSettigsPanel<V extends InterfaceFormValues>(props: { fo
             <Tabs.Panel value="miscellaneous" p="lg">
                 <Grid align="center">
                     <Grid.Col span={8}>
-                        Remove torrent dialog delete data option
+                        {t("Remove torrent dialog delete data option")}
                     </Grid.Col>
                     <Grid.Col span={4}>
                         <NativeSelect
-                            data={DeleteTorrentDataOptions}
+                            data={DeleteTorrentDataOptions.map((o) => ({ value: o, label: t(o) }))}
                             value={props.form.values.interface.deleteTorrentData}
                             onChange={(e) => { setFieldValue("interface.deleteTorrentData", e.target.value as DeleteTorrentDataOption); }}
                         />
@@ -289,17 +309,14 @@ export function InterfaceSettigsPanel<V extends InterfaceFormValues>(props: { fo
                             value={props.form.values.interface.ignoredTrackerPrefixes}
                             onChange={setIgnoredTrackerPrefixes}
                             label={<Box>
-                                <span>Ignored tracker prefixes</span>
+                                <span>{t("Ignored tracker prefixes")}</span>
                                 <HoverCard width={380} shadow="md">
                                     <HoverCard.Target>
                                         <Icon.Question />
                                     </HoverCard.Target>
                                     <HoverCard.Dropdown>
                                         <Text size="sm">
-                                            When subdomain of the tracker looks like one of these strings + (optional) digits,
-                                            it will be omitted. This affects grouping in filters and display in table columns.
-                                            You can use regex here for more advanced filtering, the list will be combined
-                                            using &quot;|&quot;.
+                                            {t("When subdomain of the tracker looks like one of these strings + (optional) digits, it will be omitted. This affects grouping in filters and display in table columns. You can use regex here for more advanced filtering, the list will be combined using \"|\".")}
                                         </Text>
                                     </HoverCard.Dropdown>
                                 </HoverCard>
@@ -312,7 +329,7 @@ export function InterfaceSettigsPanel<V extends InterfaceFormValues>(props: { fo
                             minRows={10}
                             maxRows={10}
                             autosize
-                            label="Default tracker list"
+                            label={t("Default tracker list")}
                             value={props.form.values.interface.defaultTrackers.join("\n")}
                             onChange={(e) => {
                                 props.form.setFieldValue(

@@ -33,6 +33,8 @@ import { useForm } from "@mantine/form";
 import { UAParser } from "ua-parser-js";
 import type { InterfaceFormValues } from "./interfacepanel";
 import { InterfaceSettigsPanel } from "./interfacepanel";
+import { useTranslation } from "react-i18next";
+import i18n from "i18n";
 const { TAURI, invoke } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
 interface FormValues extends InterfaceFormValues {
@@ -54,6 +56,7 @@ interface ServerListPanelProps {
 }
 
 function ServerListPanel({ form, current, setCurrent }: ServerListPanelProps) {
+    const { t } = useTranslation();
     return (
         <Stack>
             <Box mb="md" className={clsx("scrollable", classes.serverListContainer)}>
@@ -81,7 +84,7 @@ function ServerListPanel({ form, current, setCurrent }: ServerListPanelProps) {
                     onClick={() => {
                         form.insertListItem("servers", {
                             connection: { url: "", username: "", password: "", acceptInvalidCerts: false },
-                            name: "new",
+                            name: t("new"),
                             pathMappings: [],
                             expandedDirFilters: [],
                             lastSaveDirs: [],
@@ -137,6 +140,7 @@ interface ServerPanelProps {
 }
 
 function ServerPanel(props: ServerPanelProps) {
+    const { t } = useTranslation();
     const [mappingsString, setMappingsString] = useState("");
     const server = props.form.values.servers[props.current];
 
@@ -147,14 +151,14 @@ function ServerPanel(props: ServerPanelProps) {
     return (
         <div style={{ flexGrow: 1 }}>
             <TextInput
-                label="Name"
+                label={t("Name")}
                 {...props.form.getInputProps(`servers.${props.current}.name`)}
                 autoCorrect="off"
                 autoCapitalize="off"
             />
 
             <TextInput
-                label="Server rpc url"
+                label={t("Server rpc url")}
                 {...props.form.getInputProps(`servers.${props.current}.connection.url`)}
                 placeholder="http://1.2.3.4:9091/transmission/rpc"
                 autoComplete="off"
@@ -165,14 +169,14 @@ function ServerPanel(props: ServerPanelProps) {
 
             <Checkbox
                 my="md"
-                label="Accept invalid SSL certificates"
+                label={t("Accept invalid SSL certificates")}
                 {...props.form.getInputProps(`servers.${props.current}.connection.acceptInvalidCerts`, { type: "checkbox" })}
             />
 
             <Grid>
                 <Grid.Col span={6}>
                     <TextInput
-                        label="User name"
+                        label={t("User name")}
                         {...props.form.getInputProps(`servers.${props.current}.connection.username`)}
                         autoComplete="off"
                         autoCorrect="off"
@@ -182,14 +186,14 @@ function ServerPanel(props: ServerPanelProps) {
                 </Grid.Col>
                 <Grid.Col span={6}>
                     <PasswordInput
-                        label="Password"
+                        label={t("Password")}
                         {...props.form.getInputProps(`servers.${props.current}.connection.password`)}
                     />
                 </Grid.Col>
 
                 <Grid.Col span={12}>
                     <Textarea
-                        label={"Path mappings in \"remote=local\" format, one per line"}
+                        label={t("Path mappings in \"remote=local\" format, one per line")}
                         onChange={(e) => {
                             // TODO fix
                             const mappings = e.target.value.split("\n")
@@ -217,6 +221,7 @@ function ServerPanel(props: ServerPanelProps) {
 const bigSwitchStyles = { track: { flexGrow: 1 } };
 
 function IntegrationsPanel({ form }: { form: UseFormReturnType<FormValues> }) {
+    const { t } = useTranslation();
     const platform = useMemo(() => UAParser().os.name ?? "unknown", []);
 
     const [autostart, setAutostart] = useState(false);
@@ -244,43 +249,43 @@ function IntegrationsPanel({ form }: { form: UseFormReturnType<FormValues> }) {
 
     return (
         <Grid align="center" gutter="md">
-            <Grid.Col span={6}>Delete successfully added torrent files</Grid.Col>
+            <Grid.Col span={6}>{t("Delete successfully added torrent files")}</Grid.Col>
             <Grid.Col span={2}>
                 <Switch
-                    onLabel="ON"
-                    offLabel="OFF"
+                    onLabel={t("ON")}
+                    offLabel={t("OFF")}
                     size="xl"
                     styles={bigSwitchStyles}
                     {...form.getInputProps("app.deleteAdded", { type: "checkbox" })}
                 />
             </Grid.Col>
             <Grid.Col span={4}></Grid.Col>
-            <Grid.Col span={6}>Show notifications for completed torrents</Grid.Col>
+            <Grid.Col span={6}>{t("Show notifications for completed torrents")}</Grid.Col>
             <Grid.Col span={2}>
                 <Switch
-                    onLabel="ON"
-                    offLabel="OFF"
+                    onLabel={t("ON")}
+                    offLabel={t("OFF")}
                     size="xl"
                     styles={bigSwitchStyles}
                     {...form.getInputProps("app.toastNotifications", { type: "checkbox" })}
                 />
             </Grid.Col>
-            <Grid.Col span={2}>Play sound</Grid.Col>
+            <Grid.Col span={2}>{t("Play sound")}</Grid.Col>
             <Grid.Col span={2}>
                 <Switch
-                    onLabel="ON"
-                    offLabel="OFF"
+                    onLabel={t("ON")}
+                    offLabel={t("OFF")}
                     size="xl"
                     styles={bigSwitchStyles}
                     {...form.getInputProps("app.toastNotificationSound", { type: "checkbox" })}
                 />
             </Grid.Col>
             {platform === "Windows" && <>
-                <Grid.Col span={6}>Launch on startup</Grid.Col>
+                <Grid.Col span={6}>{t("Launch on startup")}</Grid.Col>
                 <Grid.Col span={2}>
                     <Switch
-                        onLabel="ON"
-                        offLabel="OFF"
+                        onLabel={t("ON")}
+                        offLabel={t("OFF")}
                         size="xl"
                         styles={bigSwitchStyles}
                         checked={autostart}
@@ -288,15 +293,15 @@ function IntegrationsPanel({ form }: { form: UseFormReturnType<FormValues> }) {
                     />
                 </Grid.Col>
                 <Grid.Col span={4}></Grid.Col>
-                <Grid.Col span={6}>Associate application</Grid.Col>
-                <Grid.Col span={3}><Button onClick={associateTorrent}>.torrent files</Button></Grid.Col>
-                <Grid.Col span={3}><Button onClick={associateMagnet}>magnet links</Button></Grid.Col>
+                <Grid.Col span={6}>{t("Associate application")}</Grid.Col>
+                <Grid.Col span={3}><Button onClick={associateTorrent}>{t(".torrent files")}</Button></Grid.Col>
+                <Grid.Col span={3}><Button onClick={associateMagnet}>{t("magnet links")}</Button></Grid.Col>
             </>}
-            <Grid.Col span={6}>Show tray icon</Grid.Col>
+            <Grid.Col span={6}>{t("Show tray icon")}</Grid.Col>
             <Grid.Col span={2}>
                 <Switch
-                    onLabel="ON"
-                    offLabel="OFF"
+                    onLabel={t("ON")}
+                    offLabel={t("OFF")}
                     size="xl"
                     styles={bigSwitchStyles}
                     checked={form.values.app.showTrayIcon}
@@ -309,28 +314,30 @@ function IntegrationsPanel({ form }: { form: UseFormReturnType<FormValues> }) {
                     }}
                 />
             </Grid.Col>
-            <Grid.Col span={4}>(takes effect after restart)</Grid.Col>
-            <Grid.Col span={6}>When minimized</Grid.Col>
+            <Grid.Col span={4}>{t("(takes effect after restart)")}</Grid.Col>
+            <Grid.Col span={6}>{t("When minimized")}</Grid.Col>
             <Grid.Col span={6}>
                 <SegmentedControl
-                    data={WindowMinimizeOptions as unknown as string[]}
+                    data={WindowMinimizeOptions.map((o) => ({ value: o, label: t(o) }))}
                     disabled={!form.values.app.showTrayIcon}
                     {...form.getInputProps("app.onMinimize")}
                 />
             </Grid.Col>
-            <Grid.Col span={6}>When closed</Grid.Col>
+            <Grid.Col span={6}>{t("When closed")}</Grid.Col>
             <Grid.Col span={6}>
                 <SegmentedControl
-                    data={WindowCloseOptions as unknown as string[]}
+                    data={WindowCloseOptions.map((o) => ({ value: o, label: t(o) }))}
                     disabled={!form.values.app.showTrayIcon}
                     {...form.getInputProps("app.onClose")}
                 />
             </Grid.Col>
             <Grid.Col>
                 <Text fz="sm" fs="italic">
-                    Hiding the window keeps frontend running, this uses more RAM but reopening the window is nearly instant.
-                    Closing the window shuts down the webview, in this mode reopening the window is slower.
-                    You can always access the window through the system tray icon.
+                    {t("Hiding the window keeps frontend running, this uses more RAM but reopening the window is nearly instant.")}
+                    {" "}
+                    {t("Closing the window shuts down the webview, in this mode reopening the window is slower.")}
+                    {" "}
+                    {t("You can always access the window through the system tray icon.")}
                 </Text>
             </Grid.Col>
         </Grid>
@@ -343,6 +350,7 @@ interface AppSettingsModalProps extends ModalState {
 
 export function AppSettingsModal(props: AppSettingsModalProps) {
     const config = useContext(ConfigContext);
+    const { t } = useTranslation();
     const form = useForm<FormValues>({
         initialValues: {
             servers: config.getServers(),
@@ -358,17 +366,17 @@ export function AppSettingsModal(props: AppSettingsModalProps) {
                             found = true;
                         }
                     });
-                    return found ? "Server names must be unique" : null;
+                    return found ? i18n.t("Server names must be unique") : null;
                 },
                 connection: {
                     url: (value) => {
                         try {
                             const url = new URL(value);
                             if (!["http:", "https:"].includes(url.protocol)) {
-                                return "Only http/https URLs are supported";
+                                return i18n.t("Only http/https URLs are supported");
                             }
                         } catch {
-                            return "Invalid URL";
+                            return i18n.t("Invalid URL");
                         }
                         return null;
                     },
@@ -411,14 +419,14 @@ export function AppSettingsModal(props: AppSettingsModalProps) {
             onClose={props.close}
             onSave={onSave}
             centered
-            title="Application Settings"
+            title={t("Application Settings")}
         >
             <form>
                 <Tabs mih="33rem" defaultValue="servers">
                     <Tabs.List>
-                        <Tabs.Tab value="servers" p="lg">Servers</Tabs.Tab>
-                        <Tabs.Tab value="integrations" p="lg">Integrations</Tabs.Tab>
-                        {TAURI && <Tabs.Tab value="interface" p="lg">Interface</Tabs.Tab>}
+                        <Tabs.Tab value="servers" p="lg">{t("Servers")}</Tabs.Tab>
+                        <Tabs.Tab value="integrations" p="lg">{t("Integrations")}</Tabs.Tab>
+                        {TAURI && <Tabs.Tab value="interface" p="lg">{t("Interface")}</Tabs.Tab>}
                     </Tabs.List>
 
                     <Tabs.Panel value="servers" pt="md">

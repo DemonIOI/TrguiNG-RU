@@ -35,6 +35,8 @@ import { useHotkeys } from "@mantine/hooks";
 import { modKeyString } from "trutil";
 import { useServerSelectedTorrents } from "rpc/torrent";
 import { ConfigContext } from "config";
+import { useTranslation } from "react-i18next";
+import i18n from "i18n";
 
 const { saveJsonFile, loadJsonFile } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
@@ -95,7 +97,7 @@ function useButtonHandlers(
                     onError: (e) => {
                         console.error("Error running torrent update method", method, e);
                         notifications.show({
-                            message: "Error updating torrent",
+                            message: i18n.t("Error updating torrent"),
                             color: "red",
                         });
                     },
@@ -111,13 +113,13 @@ function useButtonHandlers(
                 {
                     onSuccess: () => {
                         notifications.show({
-                            message: "Priority is updated",
+                            message: i18n.t("Priority is updated"),
                             color: "green",
                         });
                     },
                     onError: (error) => {
                         notifications.show({
-                            title: "Failed to update priority",
+                            title: i18n.t("Failed to update priority"),
                             message: String(error),
                             color: "red",
                         });
@@ -171,6 +173,7 @@ function useButtonHandlers(
 
 function Toolbar(props: ToolbarProps) {
     const config = useContext(ConfigContext);
+    const { t } = useTranslation();
 
     const debouncedSetSearchTerms = useMemo(
         () => debounce(props.setSearchTerms, 500, { trailing: true, leading: false }),
@@ -190,7 +193,7 @@ function Toolbar(props: ToolbarProps) {
                 .filter((s) => s !== ""));
     }, [debouncedSetSearchTerms]);
 
-    const [searchPlaceholder, setSearchPlaceholder] = useState<string>(`search (${modKeyString()} + f)`);
+    const [searchPlaceholder, setSearchPlaceholder] = useState<string>(t(`search (${modKeyString()} + f)`));
 
     const searchRef = useRef<HTMLInputElement>(null);
 
@@ -236,7 +239,7 @@ function Toolbar(props: ToolbarProps) {
                 msg = e.message;
             }
             notifications.show({
-                title: "Error importing settings",
+                title: i18n.t("Error importing settings"),
                 message: msg,
                 color: "red",
             });
@@ -249,13 +252,13 @@ function Toolbar(props: ToolbarProps) {
         <Flex w="100%" align="stretch">
             <Button.Group mx="sm">
                 <ToolbarButton
-                    title={`Add torrent file (${modKeyString()} O)`}
+                    title={t(`Add torrent file (${modKeyString()} O)`)}
                     onClick={() => { props.modals.current?.addTorrent(); }}
                 >
                     <Icon.FileArrowDownFill size="1.5rem" color="var(--mantine-color-green-8)" />
                 </ToolbarButton>
                 <ToolbarButton
-                    title={`Add magnet link (${modKeyString()} M)`}
+                    title={t(`Add magnet link (${modKeyString()} M)`)}
                     onClick={() => { props.modals.current?.addMagnet(); }}
                 >
                     <Icon.MagnetFill size="1.5rem" color="var(--mantine-color-green-8)" />
@@ -264,19 +267,19 @@ function Toolbar(props: ToolbarProps) {
 
             <Button.Group mx="sm">
                 <ToolbarButton
-                    title="Start torrent (F3)"
+                    title={t("Start torrent (F3)")}
                     onClick={handlers.start}
                 >
                     <Icon.PlayCircleFill size="1.5rem" color="var(--mantine-color-blue-6)" />
                 </ToolbarButton>
                 <ToolbarButton
-                    title="Pause torrent (F4)"
+                    title={t("Pause torrent (F4)")}
                     onClick={handlers.pause}
                 >
                     <Icon.PauseCircleFill size="1.5rem" color="var(--mantine-color-blue-6)" />
                 </ToolbarButton>
                 <ToolbarButton
-                    title="Remove torrent (del)"
+                    title={t("Remove torrent (del)")}
                     onClick={handlers.remove}
                 >
                     <Icon.XCircleFill size="1.5rem" color="var(--mantine-color-red-6)" />
@@ -285,13 +288,13 @@ function Toolbar(props: ToolbarProps) {
 
             <Button.Group mx="sm">
                 <ToolbarButton
-                    title="Move up in queue"
+                    title={t("Move up in queue")}
                     onClick={handlers.queueUp}
                 >
                     <Icon.ArrowUpCircleFill size="1.5rem" color="var(--mantine-color-green-8)" />
                 </ToolbarButton>
                 <ToolbarButton
-                    title="Move down in queue"
+                    title={t("Move down in queue")}
                     onClick={handlers.queueDown}
                 >
                     <Icon.ArrowDownCircleFill size="1.5rem" color="var(--mantine-color-green-8)" />
@@ -300,13 +303,13 @@ function Toolbar(props: ToolbarProps) {
 
             <Button.Group mx="sm">
                 <ToolbarButton
-                    title="Move torrent (F6)"
+                    title={t("Move torrent (F6)")}
                     onClick={handlers.move}
                 >
                     <Icon.FolderFill size="1.5rem" color="var(--mantine-color-yellow-4)" stroke="var(--mantine-color-yellow-5)" />
                 </ToolbarButton>
                 <ToolbarButton
-                    title="Set labels (F7)"
+                    title={t("Set labels (F7)")}
                     onClick={handlers.setLabels}
                 >
                     <Icon.TagsFill size="1.5rem" color="var(--mantine-color-blue-6)" />
@@ -320,7 +323,7 @@ function Toolbar(props: ToolbarProps) {
                     middlewares={{ shift: true, flip: false }}
                 >
                     <Menu.Target>
-                        <ToolbarButton title="Set priority">
+                        <ToolbarButton title={t("Set priority")}>
                             <PriorityIcon
                                 width="1.5rem"
                                 height="1.5rem"
@@ -337,28 +340,28 @@ function Toolbar(props: ToolbarProps) {
                             onClick={handlers.setPriorityHigh}
                             rightSection={<Kbd>{`${modKeyString()} H`}</Kbd>}
                         >
-                            High
+                            {t("High")}
                         </Menu.Item>
                         <Menu.Item
                             leftSection={<Icon.CircleFill color="var(--mantine-color-teal-9)" />}
                             onClick={handlers.setPriorityNormal}
                             rightSection={<Kbd>{`${modKeyString()} N`}</Kbd>}
                         >
-                            Normal
+                            {t("Normal")}
                         </Menu.Item>
                         <Menu.Item
                             leftSection={<Icon.CircleFill color="var(--mantine-color-yellow-6)" />}
                             onClick={handlers.setPriorityLow}
                             rightSection={<Kbd>{`${modKeyString()} L`}</Kbd>}
                         >
-                            Low
+                            {t("Low")}
                         </Menu.Item>
                     </Menu.Dropdown>
                 </Menu>
             </Button.Group>
 
             <ToolbarButton
-                title={`Turn alternative bandwidth mode ${altSpeedMode === true ? "off" : "on"} (F8)`}
+                title={altSpeedMode === true ? t("Turn alternative bandwidth mode off (F8)") : t("Turn alternative bandwidth mode on (F8)")}
                 onClick={handlers.toggleAltSpeedMode}
                 depressed={altSpeedMode}
             >
@@ -370,12 +373,12 @@ function Toolbar(props: ToolbarProps) {
                 mx="sm"
                 leftSection={<Icon.Search size="1rem" />}
                 placeholder={searchPlaceholder}
-                rightSection={<ActionIcon variant="subtle" onClick={onSearchClear} title="Clear">
+                rightSection={<ActionIcon variant="subtle" onClick={onSearchClear} title={t("Clear")}>
                     <Icon.XLg size="1rem" color="var(--mantine-color-red-6)" />
                 </ActionIcon>}
                 onInput={onSearchInput}
-                onFocus={() => setSearchPlaceholder("search by name or path:somepath or label:somelabel")}
-                onBlur={() => setSearchPlaceholder(`search (${modKeyString()} + f)`)}
+                onFocus={() => setSearchPlaceholder(t("search by name or path:somepath or label:somelabel"))}
+                onBlur={() => setSearchPlaceholder(t(`search (${modKeyString()} + f)`))}
                 styles={{ root: { flexGrow: 1 }, input: { height: "auto" } }}
                 autoComplete="off"
                 autoCorrect="off"
@@ -391,7 +394,7 @@ function Toolbar(props: ToolbarProps) {
                 middlewares={{ shift: true, flip: true }}
             >
                 <Menu.Target>
-                    <ToolbarButton title="Layout">
+                    <ToolbarButton title={t("Layout")}>
                         <Icon.Grid1x2Fill size="1.5rem" style={{ transform: "rotate(-90deg)" }} />
                     </ToolbarButton>
                 </Menu.Target>
@@ -401,40 +404,40 @@ function Toolbar(props: ToolbarProps) {
                         onClick={props.toggleMainSplit}
                         rightSection={<Kbd>{`${modKeyString()} P`}</Kbd>}
                     >
-                        Change layout
+                        {t("Change layout")}
                     </Menu.Item>
                     <Menu.Item
                         onClick={props.toggleFiltersPanel}
                         rightSection={<Kbd>{`${modKeyString()} Y`}</Kbd>}
                     >
-                        Toggle filters
+                        {t("Toggle filters")}
                     </Menu.Item>
                     <Menu.Item
                         onClick={props.toggleDetailsPanel}
                         rightSection={<Kbd>{`${modKeyString()} I`}</Kbd>}
                     >
-                        Toggle details
+                        {t("Toggle details")}
                     </Menu.Item>
                     {props.extra !== undefined
                         && <Menu.Item
                             onClick={props.toggleTabStrip}
                             rightSection={<Kbd>{`${modKeyString()} [`}</Kbd>}
                         >
-                            Toggle tab strip
+                            {t("Toggle tab strip")}
                         </Menu.Item>}
                     <Menu.Divider />
-                    <Menu.Label>Interface settings</Menu.Label>
+                    <Menu.Label>{t("Interface settings")}</Menu.Label>
                     <Menu.Item onClick={onSettingsExport}>
-                        Export
+                        {t("Export")}
                     </Menu.Item>
                     <Menu.Item onClick={() => { void onSettingsImport(); }}>
-                        Import
+                        {t("Import")}
                     </Menu.Item>
                 </Menu.Dropdown>
             </Menu>
 
             <ToolbarButton
-                title="Polling intervals and server settings (F9)"
+                title={t("Polling intervals and server settings (F9)")}
                 onClick={handlers.daemonSettings}
             >
                 <Icon.Tools size="1.5rem" />

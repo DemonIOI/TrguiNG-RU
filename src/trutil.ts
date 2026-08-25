@@ -22,6 +22,8 @@ import type { ProgressBarVariant } from "./components/progressbar";
 import { Status } from "rpc/transmission";
 import type { Torrent } from "rpc/torrent";
 import { formatDate } from "date-fns";
+import { ru as dateFnsRu } from "date-fns/locale";
+import i18n from "i18n";
 
 const SIUnits = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB"];
 
@@ -42,12 +44,12 @@ export function bytesToHumanReadableStr(value: number, maxPrecision: number = 2)
     if (unit === "B") precision = 0;
     if (precision < 0) precision = 0;
 
-    return `${tmp.toFixed(precision)} ${unit}`;
+    return `${tmp.toFixed(precision)} ${i18n.t(unit)}`;
 }
 
 export function byteRateToHumanReadableStr(value: number): string {
     if (value < 0) return "∞";
-    else return `${bytesToHumanReadableStr(value)}/s`;
+    else return `${bytesToHumanReadableStr(value)}${i18n.t("/s")}`;
 }
 
 export function secondsToHumanReadableStr(value: number): string {
@@ -62,10 +64,10 @@ export function secondsToHumanReadableStr(value: number): string {
     else if (duration.days > 0) duration = { ...duration, minutes: 0, seconds: 0 };
     else if (duration.days > 0 || duration.hours > 0) duration.seconds = 0;
     let s = "";
-    if (duration.days > 0) s = `${duration.days}d`;
-    if (duration.hours > 0) s = (s !== "" ? s + " " : "") + `${duration.hours}hr`;
-    if (duration.minutes > 0) s = (s !== "" ? s + " " : "") + `${duration.minutes}min`;
-    if (duration.seconds > 0) s = (s !== "" ? s + " " : "") + `${duration.seconds}s`;
+    if (duration.days > 0) s = `${duration.days}${i18n.t("d")}`;
+    if (duration.hours > 0) s = (s !== "" ? s + " " : "") + `${duration.hours}${i18n.t("hr")}`;
+    if (duration.minutes > 0) s = (s !== "" ? s + " " : "") + `${duration.minutes}${i18n.t("min")}`;
+    if (duration.seconds > 0) s = (s !== "" ? s + " " : "") + `${duration.seconds}${i18n.t("s")}`;
     return s;
 }
 
@@ -75,7 +77,8 @@ export function timestampToDateString(value: number, config: Config): string {
     if (config.values.interface.useCustomDateTimeFormat) {
         const dateFormat = config.values.interface.dateFormat.replace("mm", "MM");
         const timeFormat = config.values.interface.timeFormat === "12h" ? "hh:mm:ss a" : "HH:mm:ss";
-        return `${formatDate(date, dateFormat)} ${formatDate(date, timeFormat)}`;
+        const locale = i18n.language === "ru" ? dateFnsRu : undefined;
+        return `${formatDate(date, dateFormat, { locale })} ${formatDate(date, timeFormat, { locale })}`;
     } else {
         return date.toLocaleString();
     }

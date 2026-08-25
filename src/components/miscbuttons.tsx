@@ -25,10 +25,12 @@ import { VersionModal } from "components/modals/version";
 import { useDisclosure, useHotkeys } from "@mantine/hooks";
 import { modKeyString } from "trutil";
 import { useFontSize } from "themehooks";
+import { useTranslation } from "react-i18next";
 
 export function ColorSchemeToggle(props: { sz?: string, btn?: MantineSize }) {
     const { colorScheme, toggleColorScheme } = useMantineColorScheme();
     const dark = colorScheme === "dark";
+    const { t } = useTranslation();
 
     useHotkeys([
         ["mod + U", () => { toggleColorScheme(); }],
@@ -39,7 +41,7 @@ export function ColorSchemeToggle(props: { sz?: string, btn?: MantineSize }) {
             variant="default"
             size={props.btn}
             onClick={() => { toggleColorScheme(); }}
-            title={`Toggle color scheme (${modKeyString()} + U)`}
+            title={t(`Toggle color scheme (${modKeyString()} + U)`)}
             my="auto"
         >
             {dark
@@ -51,6 +53,7 @@ export function ColorSchemeToggle(props: { sz?: string, btn?: MantineSize }) {
 
 export function ShowVersion(props: { sz?: string, btn?: MantineSize }) {
     const [showVersionModal, { open: openVersionModal, close: closeVersionModal }] = useDisclosure(false);
+    const { t } = useTranslation();
 
     return (
         <>
@@ -59,7 +62,7 @@ export function ShowVersion(props: { sz?: string, btn?: MantineSize }) {
                 variant="subtle"
                 size={props.btn}
                 onClick={openVersionModal}
-                title="Show version information"
+                title={t("Show version information")}
                 ml="auto"
                 my="auto"
             >
@@ -71,6 +74,7 @@ export function ShowVersion(props: { sz?: string, btn?: MantineSize }) {
 
 export function FontSizeToggle() {
     const { toggle } = useFontSize();
+    const { t } = useTranslation();
 
     useHotkeys([
         ["mod + =", () => { toggle(); }],
@@ -81,7 +85,7 @@ export function FontSizeToggle() {
             variant="default"
             size="lg"
             onClick={() => { toggle(); }}
-            title={`Toggle font size (${modKeyString()} + =)`}
+            title={t(`Toggle font size (${modKeyString()} + =)`)}
             my="auto"
         >
             <FontSizeIcon width="1.1rem" height="1.1rem" fill="currentColor" />

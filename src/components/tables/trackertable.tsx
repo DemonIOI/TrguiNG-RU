@@ -23,6 +23,7 @@ import { getTrackerAnnounceState } from "rpc/torrent";
 import type { TrackerStatsFieldsType } from "rpc/transmission";
 import { secondsToHumanReadableStr } from "trutil";
 import { TrguiTable, useStandardSelect } from "./common";
+import { useTranslation } from "react-i18next";
 
 interface TableFieldProps {
     entry: TrackerStats,
@@ -46,7 +47,7 @@ const AllFields: readonly TableField[] = [
     { name: "downloadCount", label: "Downloads", component: NumberField },
 ] as const;
 
-const Columns = AllFields.map((field): ColumnDef<TrackerStats> => {
+const Columns = (t: (key: string) => string) => AllFields.map((field): ColumnDef<TrackerStats> => {
     const cell = (props: CellContext<TrackerStats, unknown>) => {
         if (field.component !== undefined) {
             return <field.component entry={props.row.original} fieldName={field.name} />;
@@ -55,7 +56,7 @@ const Columns = AllFields.map((field): ColumnDef<TrackerStats> => {
         }
     };
     return {
-        header: field.label,
+        header: t(field.label),
         accessorKey: field.name,
         accessorFn: field.accessorFn,
         cell,
@@ -76,13 +77,14 @@ function NumberField(props: TableFieldProps) {
 }
 
 export function TrackersTable(props: { torrent: Torrent }) {
+    const { t } = useTranslation();
     const getRowId = useCallback((t: TrackerStats) => String(t.id), []);
 
     const [selected, selectedReducer] = useStandardSelect();
 
     return <TrguiTable<TrackerStats> {...{
         tablename: "trackers",
-        columns: Columns,
+        columns: Columns(t),
         data: props.torrent.trackerStats,
         selected,
         getRowId,

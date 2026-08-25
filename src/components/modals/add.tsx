@@ -36,6 +36,8 @@ import { useToggle } from "@mantine/hooks";
 import * as Icon from "react-bootstrap-icons";
 import classes from "./add.module.css";
 import { useTransmissionClient } from "rpc/client";
+import { useTranslation } from "react-i18next";
+import i18n from "i18n";
 
 const { TAURI, dialogOpen, invoke } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
@@ -55,19 +57,20 @@ interface AddCommonProps extends React.PropsWithChildren {
 
 function AddCommon(props: AddCommonProps) {
     const rpcVersion = useServerRpcVersion();
+    const { t } = useTranslation();
 
     return <>
-        <TorrentLocation {...props.location} inputLabel="Download directory" disabled={props.disabled} />
+        <TorrentLocation {...props.location} inputLabel={t("Download directory")} disabled={props.disabled} />
         {rpcVersion >= 17
             && <TorrentLabels
                 labels={props.labels}
                 setLabels={props.setLabels}
-                inputLabel="Labels"
+                inputLabel={t("Labels")}
                 disabled={props.disabled}
             />}
         <Group>
             <Checkbox
-                label="Start torrent"
+                label={t("Start torrent")}
                 checked={props.start}
                 disabled={props.disabled}
                 onChange={(e) => { props.setStart(e.currentTarget.checked); }}
@@ -75,7 +78,7 @@ function AddCommon(props: AddCommonProps) {
             />
             {rpcVersion >= 18
                 && <Checkbox
-                    label="Sequential"
+                    label={t("Sequential")}
                     checked={props.sequential}
                     disabled={props.disabled}
                     onChange={(e) => { props.setSequential(e.currentTarget.checked); }}
@@ -90,7 +93,7 @@ function AddCommon(props: AddCommonProps) {
                 disabled={props.disabled}
                 data={Array.from(PriorityStrings.entries()).map(([k, v]) => ({
                     value: String(k),
-                    label: v,
+                    label: t(v),
                 }))}
             />
         </Group>
@@ -153,6 +156,7 @@ function useCommonProps(opened: boolean) {
 
 function TabSwitchDropdown({ tabsRef }: { tabsRef: React.RefObject<ServerTabsRef> }) {
     const serverConfig = useContext(ServerConfigContext);
+    const { t } = useTranslation();
 
     const [value, setValue] = useState(serverConfig.name);
 
@@ -171,7 +175,7 @@ function TabSwitchDropdown({ tabsRef }: { tabsRef: React.RefObject<ServerTabsRef
             ? <></>
             : <Menu shadow="md" width={200} position="bottom-start">
                 <Menu.Target>
-                    <Button variant="subtle" title="Switch server">
+                    <Button variant="subtle" title={t("Switch server")}>
                         {value}
                     </Button>
                 </Menu.Target>
@@ -194,6 +198,7 @@ interface LinkData {
 }
 
 export function AddMagnet(props: AddCommonModalProps) {
+    const { t } = useTranslation();
     const serverData = useServerTorrentData();
     const [magnet, setMagnet] = useState<string>("");
 
@@ -234,7 +239,7 @@ export function AddMagnet(props: AddCommonModalProps) {
             const duplicate = response.arguments["torrent-duplicate"];
             if (duplicate !== undefined) {
                 notifications.show({
-                    title: "Torrent already exists",
+                    title: i18n.t("Torrent already exists"),
                     message: duplicate.name,
                     color: "green",
                 });
@@ -242,7 +247,7 @@ export function AddMagnet(props: AddCommonModalProps) {
             const added = response.arguments["torrent-added"];
             if (added !== undefined) {
                 notifications.show({
-                    title: "Torrent added",
+                    title: i18n.t("Torrent added"),
                     message: added.name,
                     color: "green",
                 });
@@ -251,7 +256,7 @@ export function AddMagnet(props: AddCommonModalProps) {
         useCallback((e) => {
             console.error("Failed to add torrent:", e);
             notifications.show({
-                title: "Error adding torrent",
+                title: i18n.t("Error adding torrent"),
                 message: String(e),
                 color: "red",
             });
@@ -295,7 +300,7 @@ export function AddMagnet(props: AddCommonModalProps) {
         const updateNotification = queue.length <= 1
             ? ""
             : notifications.show({
-                message: `Processing magnet links (0/${queue.length})`,
+                message: i18n.t("Processing magnet links (0/{{total}})", { total: queue.length }),
                 color: "blue",
                 autoClose: false,
             });
@@ -307,7 +312,7 @@ export function AddMagnet(props: AddCommonModalProps) {
                 if (updateNotification !== "") {
                     notifications.update({
                         id: updateNotification,
-                        message: `Processed ${queue.length} magnet links`,
+                        message: i18n.t("Processed {{total}} magnet links", { total: queue.length }),
                         color: "blue",
                         autoClose: true,
                     });
@@ -318,7 +323,7 @@ export function AddMagnet(props: AddCommonModalProps) {
             if (updateNotification !== "") {
                 notifications.update({
                     id: updateNotification,
-                    message: `Processing magnet links (${currentIndex + 1}/${queue.length})`,
+                    message: i18n.t("Processing magnet links ({{index}}/{{total}})", { index: currentIndex + 1, total: queue.length }),
                     color: "blue",
                     autoClose: false,
                 });
@@ -351,7 +356,7 @@ export function AddMagnet(props: AddCommonModalProps) {
                     {
                         onSuccess: () => {
                             notifications.show({
-                                message: "Trackers updated",
+                                message: i18n.t("Trackers updated"),
                                 color: "green",
                             });
                             currentIndex++;
@@ -360,7 +365,7 @@ export function AddMagnet(props: AddCommonModalProps) {
                         onError: (error) => {
                             console.error("Failed to add trackers:", error);
                             notifications.show({
-                                title: "Error adding trackers",
+                                title: i18n.t("Error adding trackers"),
                                 message: String(error),
                                 color: "red",
                             });
@@ -397,13 +402,13 @@ export function AddMagnet(props: AddCommonModalProps) {
                 size="xl"
                 styles={{ title: { flexGrow: 1 } }}
                 title={<Flex w="100%" align="center" justify="space-between">
-                    <span>Add torrent by magnet link or URL</span>
+                    <span>{t("Add torrent by magnet link or URL")}</span>
                     {TAURI && <TabSwitchDropdown tabsRef={props.tabsRef} />}
                 </Flex>}
             >
                 <Divider my="sm" />
                 <Textarea
-                    label="Magnet links, one per line"
+                    label={t("Magnet links, one per line")}
                     w="100%"
                     value={magnet}
                     onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => { setMagnet(e.currentTarget.value); }}
@@ -412,7 +417,7 @@ export function AddMagnet(props: AddCommonModalProps) {
                     }}
                     error={existingTorrent === undefined
                         ? undefined
-                        : "Torrent already exists"}
+                        : t("Torrent already exists")}
                     data-autofocus
                     autoComplete="off"
                     autoCorrect="off"
@@ -430,9 +435,9 @@ export function AddMagnet(props: AddCommonModalProps) {
                         variant="filled"
                         disabled={addDisabled}
                     >
-                        {existingTorrent === undefined ? "Add" : "Add trackers"}
+                        {existingTorrent === undefined ? t("Add") : t("Add trackers")}
                     </Button>
-                    <Button onClick={props.close} variant="light">Cancel</Button>
+                    <Button onClick={props.close} variant="light">{t("Cancel")}</Button>
                 </Group>
             </HkModal>}
     </>;
@@ -444,7 +449,7 @@ async function readLocalTorrent(file: File): Promise<string> {
         reader.onloadend = () => {
             const b64 = (reader.result as string).match(/data:[^/]*\/[^;]*;base64,(.*)/)?.[1];
             if (b64 === undefined) {
-                throw Error("Error reading file");
+                throw Error(i18n.t("Error reading file"));
             }
             resolve(b64);
         };
@@ -478,9 +483,9 @@ function useTauriReadFile(
             const pathPromise = typeof uri === "string"
                 ? Promise.resolve(uri)
                 : dialogOpen({
-                    title: "Select torrent file",
+                    title: i18n.t("Select torrent file"),
                     filters: [{
-                        name: "Torrent",
+                        name: i18n.t("Torrent"),
                         extensions: ["torrent"],
                     }],
                     multiple: true,
@@ -494,7 +499,7 @@ function useTauriReadFile(
                     }
                 }).catch((e) => {
                     notifications.show({
-                        title: "Error reading torrent",
+                        title: i18n.t("Error reading torrent"),
                         message: String(e),
                         color: "red",
                     });
@@ -532,7 +537,7 @@ function useWebappReadFile(
                     }]);
                 }).catch(() => {
                     notifications.show({
-                        title: "Error reading file",
+                        title: i18n.t("Error reading file"),
                         message: file.name,
                         color: "red",
                     });
@@ -568,7 +573,7 @@ function useFilesInput(
                     })));
                 }).catch((e) => {
                     notifications.show({
-                        title: "Error reading file",
+                        title: i18n.t("Error reading file"),
                         message: e,
                         color: "red",
                     });
@@ -600,6 +605,7 @@ interface TorrentFileData {
 }
 
 export function AddTorrent(props: AddCommonModalProps) {
+    const { t } = useTranslation();
     const config = useContext(ConfigContext);
     const serverData = useServerTorrentData();
     const common = useCommonProps(props.opened);
@@ -658,7 +664,7 @@ export function AddTorrent(props: AddCommonModalProps) {
             const duplicate = response.arguments["torrent-duplicate"];
             if (duplicate !== undefined) {
                 notifications.show({
-                    title: "Torrent already exists",
+                    title: i18n.t("Torrent already exists"),
                     message: duplicate.name,
                     color: "green",
                 });
@@ -666,7 +672,7 @@ export function AddTorrent(props: AddCommonModalProps) {
             const added = response.arguments["torrent-added"];
             if (added !== undefined) {
                 notifications.show({
-                    title: "Torrent added",
+                    title: i18n.t("Torrent added"),
                     message: added.name,
                     color: "green",
                 });
@@ -684,7 +690,7 @@ export function AddTorrent(props: AddCommonModalProps) {
                         {
                             onError: (e) => {
                                 notifications.show({
-                                    title: "Error renaming torrent",
+                                    title: i18n.t("Error renaming torrent"),
                                     message: String(e),
                                     color: "red",
                                 });
@@ -699,7 +705,7 @@ export function AddTorrent(props: AddCommonModalProps) {
         useCallback((e) => {
             console.error("Failed to add torrent:", e);
             notifications.show({
-                title: "Error adding torrent",
+                title: i18n.t("Error adding torrent"),
                 message: String(e),
                 color: "red",
             });
@@ -739,7 +745,7 @@ export function AddTorrent(props: AddCommonModalProps) {
                 {
                     onSuccess: () => {
                         notifications.show({
-                            message: "Trackers updated",
+                            message: i18n.t("Trackers updated"),
                             color: "green",
                         });
                     },
@@ -797,7 +803,7 @@ export function AddTorrent(props: AddCommonModalProps) {
                     body: { display: fullScreen ? "flex" : "block", flexDirection: "column", flexGrow: 1 },
                 }}
                 title={<Flex w="100%" align="center">
-                    <span>Add torrent</span>
+                    <span>{t("Add torrent")}</span>
                     <Box className={classes.flexGrow} />
                     {TAURI && <>
                         <TabSwitchDropdown tabsRef={props.tabsRef} />
@@ -809,7 +815,7 @@ export function AddTorrent(props: AddCommonModalProps) {
             >
                 <Divider my="sm" />
                 {torrentExists
-                    ? <Text c="red" fw="bold" fz="lg">Torrent already exists</Text>
+                    ? <Text c="red" fw="bold" fz="lg">{t("Torrent already exists")}</Text>
                     : <TextInput
                         disabled={!TAURI}
                         value={torrentName}
@@ -825,17 +831,17 @@ export function AddTorrent(props: AddCommonModalProps) {
                                 variant="subtle"
                                 disabled={torrentExists}
                                 onClick={() => { setAllWanted(true); }}
-                                title="Mark all files wanted"
+                                title={t("Mark all files wanted")}
                             >
-                                All
+                                {t("All")}
                             </Button>
                             <Button
                                 variant="subtle"
                                 disabled={torrentExists}
                                 onClick={() => { setAllWanted(false); }}
-                                title="Mark all files unwanted"
+                                title={t("Mark all files unwanted")}
                             >
-                                None
+                                {t("None")}
                             </Button>
                         </>}
                 </AddCommon>
@@ -857,9 +863,9 @@ export function AddTorrent(props: AddCommonModalProps) {
                         data-autofocus
                         disabled={torrentExists && torrentData[0].trackers.length === 0}
                     >
-                        {!torrentExists ? "Add" : "Add trackers"}
+                        {!torrentExists ? t("Add") : t("Add trackers")}
                     </Button>
-                    <Button onClick={modalClose} variant="light">Cancel</Button>
+                    <Button onClick={modalClose} variant="light">{t("Cancel")}</Button>
                 </Group>
             </HkModal>}
     </>);

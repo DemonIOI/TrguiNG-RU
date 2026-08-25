@@ -26,6 +26,7 @@ import { ColorSchemeToggle, ShowVersion } from "components/miscbuttons";
 import { ConfigContext, ServerConfigContext } from "config";
 import { useContextMenu } from "./contextmenu";
 import { MemoSectionsContextMenu, getSectionsMap } from "./sectionscontextmenu";
+import { useTranslation } from "react-i18next";
 
 const { TAURI, appWindow } = await import(/* webpackChunkName: "taurishim" */"taurishim");
 
@@ -41,6 +42,7 @@ export interface StatusbarProps {
 export function Statusbar({ session, torrents, filteredTorrents, selectedTorrents, hostname, showMisc }: StatusbarProps) {
     const config = useContext(ConfigContext);
     const serverConfig = useContext(ServerConfigContext);
+    const { t } = useTranslation();
 
     const serverFields = useMemo(() => ({
         downRateLimit: session !== undefined
@@ -123,13 +125,13 @@ export function Statusbar({ session, torrents, filteredTorrents, selectedTorrent
                         setShowGlobalSpeeds(!showGlobalSpeeds);
                     }}
                 >
-                    Show global speeds
+                    {t("Show global speeds")}
                 </Menu.Item>
             </MemoSectionsContextMenu>
             {sections[sectionsMap.Connection].visible
                 && <div style={{ flex: "1 1 23%", order: sectionsMap.Connection }}>
                     <Box component="span" my="auto" mr="xs"><Icon.Diagram2 /></Box>
-                    <span>{`${session?.version as string ?? "<not connected>"} at ${hostname}`}</span>
+                    <span>{t("{{version}} at {{hostname}}", { version: session?.version as string ?? t("<not connected>"), hostname })}</span>
                 </div>}
             {sections[sectionsMap["Download speed "]].visible
                 && <div style={{ flex: "1 1 15%", order: sectionsMap["Download speed "] }}>
@@ -150,15 +152,15 @@ export function Statusbar({ session, torrents, filteredTorrents, selectedTorrent
             {sections[sectionsMap["Free space"]].visible
                 && <div style={{ flex: "1 1 12%", order: sectionsMap["Free space"] }}>
                     <Box component="span" my="auto" mr="xs"><Icon.Hdd /></Box>
-                    <span>{`Free: ${bytesToHumanReadableStr(serverFields.free)}`}</span>
+                    <span>{t("Free: {{size}}", { size: bytesToHumanReadableStr(serverFields.free) })}</span>
                 </div>}
             {sections[sectionsMap.Total].visible
                 && <div style={{ flex: "1 1 12%", order: sectionsMap.Total }}>
-                    {`Total: ${sizeTotal}`}
+                    {t("Total: {{size}}", { size: sizeTotal })}
                 </div>}
             {sections[sectionsMap.Selected].visible
                 && <div style={{ flex: "1 1 23%", order: sectionsMap.Selected }}>
-                    {`Selected: ${sizeSelected}, done ${sizeDone}, left ${sizeLeft}`}
+                    {t("Selected: {{selected}}, done {{done}}, left {{left}}", { selected: sizeSelected, done: sizeDone, left: sizeLeft })}
                 </div>}
             {(!TAURI || showMisc)
                 && <div style={{ flexShrink: 0, display: "flex", order: 100 }}>

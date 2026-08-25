@@ -26,6 +26,7 @@ import { reorderElements } from "trutil";
 import { StrictModeDroppable } from "./strictmodedroppable";
 import { Box, Group, Menu } from "@mantine/core";
 import * as Icon from "react-bootstrap-icons";
+import { useTranslation } from "react-i18next";
 
 export function getSectionsMap<S extends string>(sections: SectionsVisibility<S>) {
     return Object.fromEntries(sections.map((section, index) => [section.section, index])) as Record<S, number>;
@@ -40,6 +41,7 @@ function SectionsContextMenu<S extends string>(props: React.PropsWithChildren<{
     closeOnClickOutside?: boolean,
 }>) {
     const { setSections } = props;
+    const { t } = useTranslation();
 
     const onSectionMenuItemClick = useCallback((index: number) => {
         const sections = [...props.sections];
@@ -79,7 +81,7 @@ function SectionsContextMenu<S extends string>(props: React.PropsWithChildren<{
                                                     leftSection={section.visible ? <Icon.Check size="1rem" /> : <Box miw="1rem" />}
                                                     onClick={() => { onSectionMenuItemClick(index); }}
                                                 >
-                                                    {section.section}
+                                                    {t(section.section)}
                                                 </Menu.Item>
                                                 <div {...provided.dragHandleProps}>
                                                     <Icon.GripVertical size="12" />
