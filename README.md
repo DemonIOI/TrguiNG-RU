@@ -41,6 +41,8 @@ Transmission v2.40 or later is required.
 - Русские даты, единицы размера и скорости (`date-fns` с локалью `ru`).
 - Переведено нативное меню в трее (Показать / Скрыть / Выход).
 
+![Русский интерфейс TrguiNG](screenshot-ru.png)
+
 Full Russian localization via `react-i18next`, with a live language switch, Russian
 date/units formatting, and a translated tray menu.
 
